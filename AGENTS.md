@@ -1,0 +1,27 @@
+cat <<'EOF' > ~/Documents/Desenvolvimento/rpg_v0/AGENTS.md
+# Project Rules: RPG Pixel Art (Rust + Macroquad)
+
+## 1. Tech Stack & Invariants
+- **Stack:** Rust + `macroquad` 0.4.14 + `serde` + `serde_json`.
+- **Pixel Art:** Virtual resolution `320x180`, tile size `16x16` px. Always apply `FilterMode::Nearest` on all textures.
+- **Validation:** Run `cargo clippy --all-targets -- -D warnings && cargo test` before marking any task `[x]`. Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
+
+## 2. Context Engineering & File Size Limits (Strict)
+- **Hard Line Limit:** Every `.rs` source file **MUST stay under 200 lines** (excluding `#[cfg(test)]` blocks, max 260 lines total).
+- **Auto-Split Rule:** If editing a file would push it over 200 lines of logic, split it into cohesive submodules inside its directory (e.g., `src/core/combat/calc.rs`, `src/core/combat/effects.rs`) BEFORE adding new features.
+- **Data-Driven Design:** Never hardcode item lists, enemy stats, dialogue trees, or map layouts in `.rs` files. Store them in `assets/data/*.json` and deserialize with `serde`.
+- **Minimal Context Reads:** Only read the specific module file(s) required for the current `tasks.md` item. Never dump entire directories or unrelated modules.
+
+## 3. Decoupled Architecture
+- `src/core/`: Pure deterministic game logic (grid, stats, combat, inventory, quests). **FORBIDDEN to import `macroquad`**. Every public function must have unit tests.
+- `src/data/`: JSON deserialization (`serde_json`) and asset validation.
+- `src/render/`: Thin rendering, camera, sprites, and input layer (the **ONLY** layer allowed to import `macroquad`).
+- `src/state.rs` & `src/main.rs`: Minimal wiring between `core`, `data`, and `render`.
+
+## 4. Idiomatic Rust & Agent Style
+- **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
+- **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
+- **YAGNI & KISS:** Implement strictly what is requested in the current `spec.md`. Favor flat `struct`s, `enum`s, and explicit IDs (`u32` or `String` keys) over generic traits, complex lifetimes, or `Rc<RefCell<>>`.
+- **Safe Error Handling:** Never use `.unwrap()` or `.expect()` in runtime/loading paths; propagate `Result` or fallback safely.
+EOF
+
