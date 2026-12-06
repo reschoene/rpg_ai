@@ -1,0 +1,14 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+*.pdb
+
+# OpenSpec (ignora mudanças arquivadas temporárias apenas se desejar; mantém specs/ e config.yaml versionados)
+.openspec/cache/
+
+# OS & Editors
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
