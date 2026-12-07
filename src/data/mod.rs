@@ -1,1 +1,5 @@
-// Carregamento e desserialização de dados JSON via serde
+// Módulo data: deserialização de assets estáticos (JSON)
+pub use serde::{Deserialize, Serialize};
+
+pub mod tiles;
+

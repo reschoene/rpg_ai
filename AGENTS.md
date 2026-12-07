@@ -16,7 +16,7 @@ cat <<'EOF' > ~/Documents/Desenvolvimento/rpg_v0/AGENTS.md
 - `src/core/`: Pure deterministic game logic (grid, stats, combat, inventory, quests). **FORBIDDEN to import `macroquad`**. Every public function must have unit tests.
 - `src/data/`: JSON deserialization (`serde_json`) and asset validation.
 - `src/render/`: Thin rendering, camera, sprites, and input layer (the **ONLY** layer allowed to import `macroquad`).
-- `src/state.rs` & `src/main.rs`: Minimal wiring between `core`, `data`, and `render`.
+- `src/lib.rs` exports `pub mod core; pub mod data; pub mod render;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
 
 ## 4. Idiomatic Rust & Agent Style
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.

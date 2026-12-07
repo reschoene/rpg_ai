@@ -1,1 +1,2 @@
-// Renderização pixel art (320x180) e captura de input via macroquad
+pub mod world;
+pub use world::{draw_world, read_movement_input};

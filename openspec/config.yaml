@@ -1,39 +1,37 @@
 schema: spec-driven
 
 context: |
-  Escreva todos os artefatos do OpenSpec (proposal, specs, design, tasks) em Português (Brasil), mantendo identificadores de código, caminhos de arquivos e tipos Rust em inglês.
-  Stack técnica fixa: Rust + `macroquad` 0.4.14 + `serde` + `serde_json` (proibido adicionar outras crates sem aprovação).
-  Domínio: RPG 2D Pixel Art determinístico (resolução virtual 320x180, grid com tiles 16x16).
-  Separação estrita: `src/core/` contém lógica pura determinística (proibido importar `macroquad`); `src/render/` cuida de desenho e input; `assets/data/*.json` armazena dados estáticos do jogo.
-  Todos os arquivos `.rs` devem ter estritamente menos de 200 linhas de lógica.
-
+  Escreva todos os artefatos do OpenSpec (proposal, specs, design, tasks) em Portugues (Brasil), mantendo identificadores de codigo, caminhos de arquivos e tipos Rust em ingles.
+  Stack tecnica fixa: Rust + macroquad 0.4.14 + serde + serde_json (proibido adicionar outras crates sem aprovacao).
+  Dominio: RPG 2D Pixel Art deterministico (resolucao virtual 320x180, grid com tiles 16x16).
+  Separacao estrita: src/core/ contem logica pura deterministica (proibido importar macroquad); src/render/ cuida de desenho e input; assets/data/*.json armazena dados estaticos do jogo.
+  Todos os arquivos .rs devem ter estritamente menos de 200 linhas de logica.
 
 rules:
   proposal:
-    - Mantenha a proposta concisa (máximo de 150 palavras) e inclua explicitamente uma seção "Fora de Escopo" para evitar aumento indevido de escopo.
-    - Foque em uma única fatia funcional (ex: movimentação no grid, combate por turnos, inventário) por mudança.
+    - "Mantenha a proposta concisa (maximo de 150 palavras) e inclua explicitamente uma secao Fora de Escopo para evitar aumento indevido de escopo."
+    - "Foque em uma unica fatia funcional (ex: movimentacao no grid, combate por turnos, inventario) por mudanca."
   specs:
-    - Escreva cenários testáveis no formato Dado/Quando/Então (Given/When/Then) para cada requisito, cobrindo casos de borda e caminhos de falha (ex: movimento fora do mapa, inventário vazio, arquivo JSON ausente).
+    - "Escreva cenarios testaveis no formato Dado/Quando/Entao (Given/When/Then) para cada requisito, cobrindo casos de borda e caminhos de falha."
   design:
-    - Liste os arquivos `.rs` e `.json` exatos que serão criados ou modificados, confirmando que cada arquivo `.rs` ficará abaixo de 200 linhas.
-    - Especifique as assinaturas exatas de `struct` e `enum` em Rust para `src/core/` antes da implementação.
+    - "Liste os arquivos .rs e .json exatos que serao criados ou modificados, confirmando que cada arquivo .rs ficara abaixo de 200 linhas."
+    - "Especifique as assinaturas exatas de struct e enum em Rust para src/core/ antes da implementacao."
   tasks:
-    - Cada tarefa individual DEVE ser uma única ação atômica com seu próprio checkbox (`- [ ] 1.1 ...`, `- [ ] 1.2 ...`) e tamanho máximo estimado de **~3.500 a 5.000 tokens** (tocar em 1 arquivo ou ~120 a 180 linhas de código por checkbox). Nunca agrupe múltiplas ações no mesmo checkbox.
-    - Agrupe os checkboxes em pequenas seções numeradas (`## 1. ...`, `## 2. ...`) com **no máximo 3 checkboxes por grupo** (~12.000 a 15.000 tokens totais por grupo) para caber com folga em um único turno.
-    - Todo grupo que alterar `src/core/` ou `src/data/` DEVE ter um checkbox exclusivo para criar testes unitários (`#[cfg(test)]`).
-    - Encerre cada grupo com um checkbox exclusivo de verificação: `- [ ] N.X Validar com cargo clippy --all-targets -- -D warnings && cargo test`.
+    - "Cada tarefa individual DEVE ser uma unica acao atomica com seu proprio checkbox (- [ ] 1.1 ..., - [ ] 1.2 ...) e tamanho maximo estimado de 3500 a 5000 tokens (tocar em 1 arquivo ou 120 a 180 linhas de codigo por checkbox)."
+    - "Agrupe os checkboxes em pequenas secoes numeradas (## 1. ..., ## 2. ...) com no maximo 3 checkboxes por grupo para caber em um unico turno."
+    - "Todo grupo que alterar src/core/ ou src/data/ DEVE ter um checkbox exclusivo para criar testes unitarios."
+    - "Encerre cada grupo com um checkbox exclusivo de verificacao: Validar com cargo clippy --all-targets -- -D warnings && cargo test."
 
 operations:
   apply: |
-    Execute APENAS UM grupo (`## N.`) por turno.
-    PROTOCOLO OBRIGATÓRIO PARA CADA TAREFA INDIVIDUAL (`- [ ]`):
-    1. Execute a ação da tarefa atual (`write`, `edit` ou `bash`).
-    2. IMEDIATAMENTE após concluir essa tarefa — ANTES de iniciar a próxima tarefa do grupo — chame a ferramenta `edit` em `tasks.md` alterando `- [ ]` para `- [x]` naquela tarefa específica.
-    3. PROIBIDO acumular tarefas para marcar no final do grupo. Uma tarefa só é considerada concluída no momento em que seu `[x]` foi salvo em `tasks.md`.
-    4. Ao marcar `[x]` na última tarefa do grupo, PARE imediatamente e aguarde `"continue"`.
-
-    INTEGRIDADE DOS TESTES (PROIBIDO TRAPACEAR): Em tarefas de criação ou execução de testes, é ESTRITAMENTE PROIBIDO alterar o código de produção sendo testado (ou enfraquecer assertions) apenas para fazer o teste passar. Se um teste falhar, verifique primeiro se o bug está no código de produção à luz da `spec.md`; só altere o código de produção para corrigir um bug real contra a especificação, nunca para burlar o teste.
-    Nunca ultrapasse 200 linhas de lógica em nenhum arquivo `.rs`; divida em submódulos se necessário.
+    Execute APENAS UM grupo (## N.) por turno.
+    PROTOCOLO OBRIGATORIO PARA CADA TAREFA INDIVIDUAL:
+    1. Execute a acao da tarefa atual (write, edit ou bash).
+    2. IMEDIATAMENTE apos concluir essa tarefa, antes de iniciar a proxima tarefa do grupo, chame a ferramenta edit em tasks.md alterando - [ ] para - [x] naquela tarefa especifica.
+    3. PROIBIDO acumular tarefas para marcar no final do grupo. Uma tarefa so e considerada concluida no momento em que seu [x] foi salvo em tasks.md.
+    4. Ao marcar [x] na ultima tarefa do grupo, PARE imediatamente e aguarde continue.
+    INTEGRIDADE DOS TESTES: Em tarefas de criacao ou execucao de testes, e ESTRITAMENTE PROIBIDO alterar o codigo de producao sendo testado apenas para fazer o teste passar.
+    Nunca ultrapasse 200 linhas de logica em nenhum arquivo .rs; divida em submodulos se necessario.
   archive: |
-    Verifique se todos os checkboxes em `tasks.md` estão marcados com `[x]` e se `cargo test` passa antes de arquivar.
-    Resuma as mudanças em 3 tópicos concisos em português.
+    Verifique se todos os checkboxes em tasks.md estao marcados com [x] e se cargo test passa antes de arquivar.
+    Resuma as mudancas em 3 topicos concisos em portugues.
