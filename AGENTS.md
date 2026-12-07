@@ -25,3 +25,8 @@ cat <<'EOF' > ~/Documents/Desenvolvimento/rpg_v0/AGENTS.md
 - **Safe Error Handling:** Never use `.unwrap()` or `.expect()` in runtime/loading paths; propagate `Result` or fallback safely.
 EOF
 
+
+
+## 5. Macroquad & Bug Isolation Rules
+- **Camera2D Y-Axis (Strict):** `Camera2D::from_display_rect` is **FORBIDDEN** (it flips the Y-axis). Always use `Camera2D { target: vec2(160.0, 90.0), zoom: vec2(2.0 / 320.0, 2.0 / 180.0), ..Default::default() }`.
+- **Bug Isolation:** If `cargo test` passes in `src/core/`, **DO NOT** touch `src/core/`. Fix the bug strictly in `src/render/`.

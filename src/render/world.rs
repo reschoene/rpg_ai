@@ -18,7 +18,7 @@ pub fn read_movement_input() -> Option<Direction> {
 }
 
 pub fn draw_world(world: &GridWorld, player: &Player) {
-    let cam = Camera2D::from_display_rect(Rect::new(0.0, 0.0, 320.0, 180.0));
+    let cam = Camera2D { target: vec2(160.0, 90.0), zoom: vec2(2.0 / 320.0, 2.0 / 180.0), ..Default::default() };
     set_camera(&cam);
     clear_background(Color::from_rgba(24, 28, 36, 255));
 
