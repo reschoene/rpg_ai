@@ -2,9 +2,12 @@
 /target/
 **/*.rs.bk
 *.pdb
+*.profraw
+*.profdata
 
-# OpenSpec (ignora mudanças arquivadas temporárias apenas se desejar; mantém specs/ e config.yaml versionados)
+# OpenSpec & Local AI Agent
 .openspec/cache/
+.opencode/
 
 # OS & Editors
 .DS_Store

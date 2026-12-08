@@ -4,8 +4,9 @@ context: |
   Escreva todos os artefatos do OpenSpec (proposal, specs, design, tasks) em Portugues (Brasil), mantendo identificadores de codigo, caminhos de arquivos e tipos Rust em ingles.
   Stack tecnica fixa: Rust + macroquad 0.4.14 + serde + serde_json (proibido adicionar outras crates sem aprovacao).
   Dominio: RPG 2D Pixel Art deterministico (resolucao virtual 320x180, grid com tiles 16x16).
-  Separacao estrita: src/core/ contem logica pura deterministica (proibido importar macroquad); src/render/ cuida de desenho e input; assets/data/*.json armazena dados estaticos do jogo.
-  Todos os arquivos .rs devem ter estritamente menos de 200 linhas de logica.
+  Separacao estrita: src/core/ contem logica pura deterministica (proibido importar macroquad); src/render/ cuida de desenho e input (proibido criar traits de mock para macroquad); assets/data/*.json armazena dados estaticos do jogo.
+  Separacao de testes: arquivos de producao .rs devem ter estritamente menos de 200 linhas e NUNCA conter blocos #[cfg(test)] inline; todos os testes unitarios devem ficar em arquivos irmaos <modulo>_tests.rs (maximo 250 linhas).
+  Meta de qualidade: manter >= 90% de cobertura de linhas em src/core/ e src/data/.
 
 rules:
   proposal:
@@ -20,7 +21,8 @@ rules:
     - "Cada tarefa individual DEVE ser uma unica acao atomica com seu proprio checkbox (- [ ] 1.1 ..., - [ ] 1.2 ...) e tamanho maximo estimado de 3500 a 5000 tokens (tocar em 1 arquivo ou 120 a 180 linhas de codigo por checkbox)."
     - "Agrupe os checkboxes em pequenas secoes numeradas (## 1. ..., ## 2. ...) com no maximo 3 checkboxes por grupo para caber em um unico turno."
     - "Todo grupo que alterar src/core/ ou src/data/ DEVE ter um checkbox exclusivo para criar testes unitarios."
-    - "Encerre cada grupo com um checkbox exclusivo de verificacao: Validar com cargo clippy --all-targets -- -D warnings && cargo test."
+    - "Encerre cada grupo intermediario com: Validar com cargo clippy --all-targets -- -D warnings && cargo test."
+    - "Inclua sempre um grupo final de fechamento com o checkbox: Validar cobertura >= 90% com cargo llvm-cov -q --lib --ignore-filename-regex '(render|main\.rs|.*_tests\.rs)' --summary-only."
 
 operations:
   apply: |
@@ -31,7 +33,5 @@ operations:
     3. PROIBIDO acumular tarefas para marcar no final do grupo. Uma tarefa so e considerada concluida no momento em que seu [x] foi salvo em tasks.md.
     4. Ao marcar [x] na ultima tarefa do grupo, PARE imediatamente e aguarde continue.
     INTEGRIDADE DOS TESTES: Em tarefas de criacao ou execucao de testes, e ESTRITAMENTE PROIBIDO alterar o codigo de producao sendo testado apenas para fazer o teste passar.
-    Nunca ultrapasse 200 linhas de logica em nenhum arquivo .rs; divida em submodulos se necessario.
-  archive: |
-    Verifique se todos os checkboxes em tasks.md estao marcados com [x] e se cargo test passa antes de arquivar.
-    Resuma as mudancas em 3 topicos concisos em portugues.
+    DIAGNOSTICO DE COBERTURA: Se a cobertura estiver abaixo de 90%, inspecione apenas as linhas descobertas do arquivo alvo usando: cargo llvm-cov -q --lib --text <caminho/arquivo.rs> | grep -B 2 -A 2 "0|".
+    Nunca ultrapasse 200 linhas de logica em nenhum arquivo .rs; divida em submodulos (ou arquivo *_tests.rs) se necessario.

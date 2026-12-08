@@ -59,6 +59,7 @@ impl WorldBounds {
 
 }
 
+
 /// Implementação Default para WorldBounds (clippy suggestion)
 #[allow(clippy::new_without_default)]
 impl Default for WorldBounds {
@@ -68,6 +69,7 @@ impl Default for WorldBounds {
 }
 
 
+
 /// Representa um tile individual no mundo 2D
 #[derive(Debug, Clone, Copy, PartialEq, Default)] // Derive default para Tile (clippy suggestion)
 pub struct Tile {
@@ -75,6 +77,7 @@ pub struct Tile {
     pub is_wall: bool,              // collision flag (parede/sólido)
     pub sprite_index: Option<u8>,   // placeholder texture index (None = empty)
 }
+
 
 
 /// Implementação Default redundante removida - agora usando #[derive(Default)] acima.
@@ -189,90 +192,5 @@ impl GridWorld {
 
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_grid_dimensions_20x11() {
-        let world = GridWorld::new();
-        
-        assert_eq!(world.bounds.right_tile, 19); // last tile index (exclusive bound)  
-        assert_eq!(world.bounds.bottom_tile, 10); // last tile index (exclusive bound) 
-        
-        let width = WORLD_WIDTH_TILES as usize;
-        let height = WORLD_HEIGHT_TILES as usize;
-        
-        assert_eq!(world.tiles.len(), width * height);
-    }
-
-    #[test]
-    fn test_world_bounds_320x176() {
-        let world = GridWorld::new();
-        
-        // World bounds should be (0, 0) to (320, 176) in pixels  
-        let pixel_dims = world.pixel_dimensions();
-        assert_eq!(pixel_dims.0, WORLD_WIDTH_TILES as i32 * TILE_SIZE); // 320px width
-        assert_eq!(pixel_dims.1, WORLD_HEIGHT_TILES as i32 * TILE_SIZE); // 176px height
-        
-        let pixel_bounds = world.pixel_bounds();
-        assert_eq!(pixel_bounds.0, 0); // x start  
-        assert_eq!(pixel_bounds.1, 0); // y start
-    }
-
-    #[test]
-    fn test_determinism_on_reinitialization() {
-        let world1 = GridWorld::new();
-        let world2 = GridWorld::new();
-        
-        assert_eq!(world1.tiles.len(), world2.tiles.len());
-        for (i, t1) in world1.tiles.iter().enumerate() {
-            assert_eq!(*t1, *world2.tiles.get(i).unwrap());
-        }
-    }
-
-    #[test]
-    fn test_pixel_to_tile_rounding_17_23_to_1_1() {
-        // Scenario: jogador está na posição pixel (17, 23) dentro do grid  
-        let result = GridWorld::pixel_to_tile(17, 23);
-        
-        assert_eq!(result, Some((1, 1))); // floor division: 17/16=1.06->1, 23/16=1.43->1  
-    }
-
-    #[test]
-    fn test_pixel_to_tile_edge_cases() {
-        // Edge case at tile boundary (exactly on line)  
-        assert_eq!(GridWorld::pixel_to_tile(0, 0), Some((0, 0)));
-        
-        // Position just before next tile edge should still map to current tile  
-        let result = GridWorld::pixel_to_tile(TILE_SIZE - 1, TILE_SIZE - 1);
-        assert_eq!(result, Some((0, 0))); // floor division: (15/16=0.937->0) for both x and y
-        
-        // Edge case at boundary (exactly on line)  
-        let result = GridWorld::pixel_to_tile(TILE_SIZE, TILE_SIZE);
-        assert_eq!(result, Some((1, 1))); // exact division: (16/16=1.0->1) for both x and y
-        
-        // Edge case at boundary (exactly on line)  
-        let result = GridWorld::pixel_to_tile(TILE_SIZE - 1, TILE_SIZE);
-        assert_eq!(result, Some((0, 1))); // floor division: (15/16=0.937->0, 16/16=1.0->1)
-    }
-
-    #[test]
-    fn test_is_within_bounds() {
-        let world = GridWorld::new();
-        
-        // Valid positions within bounds  
-        assert!(world.is_within_bounds(0, 0));
-        assert!(world.is_within_bounds(TILE_SIZE - 1, TILE_SIZE - 1));
-        assert!(world.is_within_bounds(WORLD_WIDTH_TILES as i32 * TILE_SIZE - 1, 
-                                       WORLD_HEIGHT_TILES as i32 * TILE_SIZE - 1)); // last pixel
-        
-        // Invalid positions outside bounds  
-        let neg_x = world.is_within_bounds(-1, 0);
-        assert!(!neg_x);
-        
-        let beyond_width = world.is_within_bounds(WORLD_WIDTH_TILES as i32 * TILE_SIZE, 
-                                                   WORLD_HEIGHT_TILES as i32 * TILE_SIZE - 1);
-        assert!(!beyond_width);
-    }
-
-}
+#[path = "world_tests.rs"]
+mod world_tests;
