@@ -1,12 +1,18 @@
 # Project Rules: RPG Pixel Art (Rust + Macroquad)
 
+## 0. Agent Execution Rules
+- **Stop-on-Success Rule:** Once a command succeeds (`exit code 0`), **DO NOT** run it again "to double-check" or "confirm". Immediately proceed to the next step or answer the user.
+- **Retry Limit on Failure:** If a command fails or times out (`exit code != 0`), you may retry at most **2 times** with a different approach. If it still fails, stop and report the error to the user.
+
 ## 1. Tech Stack & Invariants
 - **Stack:** Rust + `macroquad` 0.4.14 + `serde` + `serde_json`.
 - **Pixel Art:** Virtual resolution `320x180`, tile size `16x16` px. Always apply `FilterMode::Nearest` on all textures.
 - **Validation:** Run `cargo clippy --all-targets -- -D warnings && cargo test` before marking any task `[x]`. Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
-- **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Never pass a file path as a positional argument to `cargo llvm-cov`. Use ONLY these two commands:
-  1. Overall % summary: `cargo llvm-cov -q --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --summary-only`
-  2. Uncovered lines only (`0|`): `cargo llvm-cov -q --lib --text --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" | grep -E "(^/|^src/|0\|)"`
+- **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
+  1. **Overall % summary:**
+     `cargo llvm-cov -q --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --summary-only`
+  2. **Line-by-line inspection** (outputs all production files; lines prefixed with `0|` are uncovered):
+     `cargo llvm-cov -q --lib --text --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)"`
 
 ## 2. Context Engineering & File Size Limits (Strict)
 - **Hard Line Limit & Test Separation:**
@@ -18,12 +24,11 @@
 - **Minimal Context Reads:** Only read the specific module file(s) required for the current `tasks.md` item. Never dump entire directories or unrelated modules.
 - **Meaningful Assertions:** Every `#[test]` function MUST contain at least one explicit assertion (`assert!`, `assert_eq!`, `assert_ne!`, or `matches!`) verifying return values or state changes. Tests that only call functions without asserting outcomes are forbidden.
 
-
 ## 3. Decoupled Architecture
 - `src/core/`: Pure deterministic game logic (grid, stats, combat, inventory, quests). **FORBIDDEN to import `macroquad`**. Every public function must have unit tests.
 - `src/data/`: JSON deserialization (`serde_json`) and asset validation.
 - `src/render/`: Thin rendering, camera, sprites, and input layer (the **ONLY** layer allowed to import `macroquad`).
-- **No Engine Mocks:** Never create wrapper traits to mock `macroquad` in `src/render/`. Keep `render/` thin and test only pure math helpers (e.g., viewport/camera math) inside it.
+- **No Engine Mocks:** Never create wrapper traits or monkey-patches to mock `macroquad` or `render::*` input functions. Keep `render/` thin and test only pure logic/math helpers that accept resolved input values as parameters.
 - `src/lib.rs` exports `pub mod core; pub mod data; pub mod render;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
 
 ## 4. Idiomatic Rust & Agent Style

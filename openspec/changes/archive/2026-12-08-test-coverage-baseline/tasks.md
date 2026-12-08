@@ -37,7 +37,7 @@
 
 ## 7. Ajuste Final de Cobertura em world.rs e state.rs
 
-- [ ] 7.1 Inspecionar linhas descobertas com `cargo llvm-cov -q --lib --text --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" | grep -E "(^/|^src/|0\|)"` e adicionar testes em `src/core/grid/world_tests.rs` para cobrir as linhas faltantes de `world.rs`
-- [ ] 7.2 Criar `src/state_tests.rs` (vinculado via `#[cfg(test)] #[path = "state_tests.rs"] mod state_tests;` em `src/state.rs`) testando `GameState::new`, `default_new`, `default`, `world_ref` e `player_ref`
-- [ ] 7.3 Validar lint e cobertura >= 90%: `cargo clippy --all-targets -- -D warnings && cargo llvm-cov -q --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --fail-under-lines 90 --summary-only`
+- [x] 7.1 Inspecionar linhas descobertas com `cargo llvm-cov -q --lib --text --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" | grep -E "(^/|^src/|0\|)"` e adicionar testes em `src/core/grid/world_tests.rs` para cobrir as linhas faltantes de `world.rs`
+- [x] 7.2 Criar `src/state_tests.rs` (vinculado via `#[cfg(test)] #[path = "state_tests.rs"] mod state_tests;` em `src/state.rs`) testando `GameState::new`, `default_new`, `default`, `world_ref` e `player_ref`
+- [x] 7.3 Validar lint e cobertura >= 90%: `cargo clippy --all-targets -- -D warnings && cargo llvm-cov -q --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --fail-under-lines 90 --summary-only`
 

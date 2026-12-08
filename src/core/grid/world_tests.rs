@@ -1,5 +1,5 @@
 mod tests {
-    use crate::core::grid::world::{GridWorld, TILE_SIZE, WORLD_HEIGHT_TILES, WORLD_WIDTH_TILES};
+    use crate::core::grid::world::{GridWorld, WorldBounds, Tile, TILE_SIZE, WORLD_HEIGHT_TILES, WORLD_WIDTH_TILES};
 
     #[test]
     fn test_grid_dimensions_20x11() {
@@ -121,6 +121,65 @@ mod tests {
         
         let max_y = WORLD_HEIGHT_TILES as i32 * TILE_SIZE;     // y=176 is the bottom boundary  
         assert!(!world.is_within_bounds(0, max_y));             // exactly at bottom edge should be out of bounds
+    }
+
+    #[test]
+    fn test_worldbounds_tile_count() {
+        let world = GridWorld::new();
+        
+        // Verify tile count matches expected 20x11=220 tiles  
+        assert_eq!(world.bounds.tile_count(), WORLD_WIDTH_TILES as usize * WORLD_HEIGHT_TILES as usize);
+    }
+
+    #[test]
+    fn test_worldbounds_default() {
+        let bounds = WorldBounds::default();
+        
+        // Default should create new world with fixed bounds
+        assert_eq!(bounds.left_tile, 0);
+        assert_eq!(bounds.right_tile, WORLD_WIDTH_TILES - 1);
+        assert_eq!(bounds.top_tile, 0);
+        assert_eq!(bounds.bottom_tile, WORLD_HEIGHT_TILES - 1);
+    }
+
+    #[test]
+    fn test_gridworld_with_layout() {
+        let _world = GridWorld::new();
+        
+        // Create a simple layout: set some tiles as walls
+        let wall_fn = |tiles: &mut [Tile]| {
+            // Set tile at (5, 5) as a wall for testing - convert u32 to usize index
+            if let Some(tile) = tiles.get_mut((5 * WORLD_WIDTH_TILES + 5) as usize) {
+                tile.is_wall = true;
+                tile.id = 100;
+            }
+        };
+        
+        // Use associated function syntax since with_layout is an impl method that takes &mut self  
+        let world_with_layout = GridWorld::with_layout(wall_fn);
+        
+        assert!(world_with_layout.is_solid_at(5, 5));
+    }
+
+    #[test]
+    fn test_tile_to_pixel_conversion() {
+        let result = GridWorld::tile_to_pixel(10, 5);
+        
+        // Tile (10, 5) should convert to pixel coordinates: x=160, y=80  
+        assert_eq!(result, Some((TILE_SIZE * 10_i32, TILE_SIZE * 5)));
+    }
+
+    #[test]
+    fn test_get_tile_mut() {
+        let mut world = GridWorld::new();
+        
+        // Modify a tile via mutable reference
+        if let Some(tile) = world.get_tile_mut(0, 0) {
+            tile.is_wall = true;
+            tile.id = 999;
+        }
+        
+        assert!(world.is_solid_at(0, 0));
     }
 
 }
