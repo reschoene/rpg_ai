@@ -69,7 +69,7 @@ impl Player {
         };
 
         if !world.bounds.contains(tx, ty) || world.is_solid_at(tx, ty) {
-            // Revert direction on failed move (player didn't actually move)
+            // Revert direction on failed move (player didn't actually move) - always revert to South per game design
             self.direction = Direction::South; 
             return false;
         }
@@ -80,59 +80,7 @@ impl Player {
     }
 }
 
+
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_orthogonal_movement_four_directions() {
-        let world = GridWorld::new();
-        let mut player = Player::new(80, 80, Direction::South); // tile (5, 5)
-
-        assert!(player.try_move_dir(&world, Direction::North));
-        assert_eq!((player.x, player.y), (80, 64)); // Move para cima na tela: Y diminui
-
-        assert!(player.try_move_dir(&world, Direction::East));
-        assert_eq!((player.x, player.y), (96, 64));
-
-        assert!(player.try_move_dir(&world, Direction::South));
-        assert_eq!((player.x, player.y), (96, 80)); // Move para baixo na tela: Y aumenta
-
-        assert!(player.try_move_dir(&world, Direction::West));
-        assert_eq!((player.x, player.y), (80, 80));
-    }
-
-    #[test]
-    fn test_diagonal_movement_ignored() {
-        let world = GridWorld::new();
-        let mut player = Player::new(80, 80, Direction::North);
-        assert!(!player.try_move(&world, 16, -16));
-        assert_eq!((player.x, player.y), (80, 80));
-    }
-
-    #[test]
-    fn test_world_bounds_blocking() {
-        let world = GridWorld::new();
-        let mut player = Player::new(0, 0, Direction::West); // canto superior esquerdo (0, 0)
-
-        assert!(!player.try_move_dir(&world, Direction::West));
-        assert!(!player.try_move_dir(&world, Direction::North));
-        assert_eq!((player.x, player.y), (0, 0));
-    }
-
-    #[test]
-    fn test_wall_collision_and_dynamic_removal() {
-        let mut world = GridWorld::new();
-        // Jogador em (5, 5) = pixel (80, 80); parede ao norte em (5, 4)
-        world.get_tile_mut(5, 4).unwrap().is_wall = true;
-
-        let mut player = Player::new(80, 80, Direction::North);
-        assert!(!player.try_move_dir(&world, Direction::North));
-        assert_eq!((player.x, player.y), (80, 80));
-
-        // Remove a parede e tenta novamente
-        world.get_tile_mut(5, 4).unwrap().is_wall = false;
-        assert!(player.try_move_dir(&world, Direction::North));
-        assert_eq!((player.x, player.y), (80, 64)); // Move para cima na tela: Y diminui
-    }
-}
+#[path = "collision_tests.rs"]
+mod collision_tests;

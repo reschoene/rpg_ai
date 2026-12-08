@@ -25,17 +25,5 @@ pub fn load_tile_defs(path: &str) -> Result<Vec<TileDef>, String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_deserialize_tile_defs() {
-        let json = r#"[
-            {"kind": "floor", "is_wall": false, "sprite_index": 0},
-            {"kind": "wall", "is_wall": true, "sprite_index": 1}
-        ]"#;
-        let defs: Vec<TileDef> = serde_json::from_str(json).expect("valid json");
-        assert_eq!(defs.len(), 2);
-        assert!(defs[1].is_wall);
-    }
-}
+#[path = "tiles_tests.rs"]
+mod tiles_tests;
