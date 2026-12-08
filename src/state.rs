@@ -53,3 +53,6 @@ impl GameState {
         &self.player
     }
 }
+
+
+#[cfg(test)] #[path = "state_tests.rs"] mod state_tests;
