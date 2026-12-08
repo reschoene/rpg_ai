@@ -1,21 +1,35 @@
-# RPG AI — 2D Pixel Art RPG in Rust (Built with Local AI & SDD)
+# RPG AI — 2D Top-Down Action RPG in Rust (Built with Local AI & SDD)
 
-Prova de conceito (POC) de um **RPG 2D Pixel Art determinístico** desenvolvido em **Rust**, utilizando um fluxo de **Spec-Driven Development (SDD)** conduzido 100% localmente por uma LLM de 9B parâmetros (**Qwen 3.5 9B**).
+Prova de conceito (POC) de um **Action RPG 2D Pixel Art (Top-Down) em tempo real** desenvolvido em **Rust**, utilizando um fluxo de **Spec-Driven Development (SDD)** conduzido 100% localmente por uma LLM de 9B parâmetros (**Qwen 3.5 9B**).
 
 ---
 
 ## 🎯 Objetivos do Projeto
 
-1. **Arquitetura Determinística e Modular:** Separar completamente as regras puras do jogo (`src/core/`) da camada de renderização/input (`src/render/`), garantindo testes unitários rápidos, determinísticos e livres de dependências gráficas.
-2. **Engenharia de Contexto para Modelos Locais:** Estruturar arquivos pequenos (< 200 linhas de produção, testes isolados em `*_tests.rs`), orientados a dados (`assets/data/*.json`) e especificações formais para maximizar a precisão de agentes de código locais rodando em hardware de consumo (8 GB VRAM).
+1. **Action RPG 2D Fluido e Original:** Construir um RPG 2D top-down com movimentação ágil, combate em tempo real baseado em atributos (velocidade de ataque, tempo de conjuração, *cooldowns*, números flutuantes de dano) e aleatoriedade controlada (críticos, esquiva e *drops*).
+2. **Arquitetura *Functional Core, Imperative Shell*:** Isolar completamente a simulação e as regras do jogo (`src/core/`) da camada de entrada/renderização (`src/platform/`), garantindo testes unitários ultrarrápidos sem dependências gráficas.
+3. **Engenharia de Contexto para Modelos Locais:** Estruturar arquivos pequenos (< 200 linhas de produção, testes isolados em `*_tests.rs`), orientados a dados (`assets/data/*.json`) e especificações formais para maximizar a precisão de agentes de código locais rodando em hardware de consumo (8 GB VRAM).
+
+---
+
+## 🏛️ Decisão Arquitetural: *Functional Core, Imperative Shell*
+
+O projeto adota o padrão **Functional Core, Imperative Shell** (também conhecido como *Model-View-Update* / *Simulation vs. Presentation Layer*) em vez de arquiteturas baseadas em herança, ECS complexo ou Hexagonal clássica com *Ports & Adapters* dinâmicos (`dyn Trait`).
+
+### Por que essa arquitetura foi escolhida?
+* **Testabilidade em Tempo Real sem Janela Gráfica:** O núcleo (`src/core/`) avança o tempo via `world.tick(dt, commands)` e emite eventos puros (`Vec<GameEvent>`). Isso permite simular segundos inteiros de combate, *cooldowns* e IA de inimigos dentro do `cargo test` em milissegundos, mantendo **>= 90% de cobertura** sem abrir janela do Macroquad.
+* **Aleatoriedade Reproduzível (`SeededRng`):** O combate utiliza gerador de números aleatórios com *seed* injetada no estado do mundo — garantindo imprevisibilidade real durante o gameplay e determinismo absoluto nos testes automatizados.
+* **Separação Estrita de Responsabilidades:** A leitura de teclado/mouse (`platform/input.rs`) apenas traduz hardware em intenções puras (`Command`), enquanto o renderizador (`platform/render.rs`) apenas lê o estado imutável (`&WorldState`) e reage aos eventos visuais.
+* **Otimização para LLMs Locais (Qwen 3.5 9B):** Evita o *boilerplate* de injeção de dependência, `Arc<Mutex<>>` e *lifetimes* complexos da Arquitetura Hexagonal tradicional, reduzindo o consumo de janela de contexto e prevenindo erros de *borrow checker* gerados pelo agente.
+* **Portabilidade & Save/Load Nativo:** Como todo o estado ativo vive em structs puras no `core/`, salvar/carregar partidas ou migrar de engine gráfica no futuro não exige reescrever nenhuma regra do jogo.
 
 ---
 
 ## 🛠️ Stack & Ferramentas
 
 * **Linguagem:** Rust (Edition 2021)
-* **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (resolução virtual `320x180`, grid `16x16` px, escala inteira `960x540`)
-* **Serialização:** `serde` + `serde_json`
+* **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (resolução virtual `320x180`, grid/tiles `16x16` px, escala inteira `960x540`)
+* **Serialização & RNG:** `serde`, `serde_json`, `rand` e `rand_chacha`
 * **Qualidade, Linter & Cobertura:** `cargo clippy --all-targets -- -D warnings`, `cargo test` e `cargo-llvm-cov` (meta >= 90% em `core/` e `data/`)
 * **Workflow SDD:** [OpenSpec](https://openspec.dev) (`proposal` → `specs` → `design` → `tasks` → `archive`)
 * **Agente & LLM Local:** [OpenCode](https://opencode.ai) + [Ollama](https://ollama.com) (`qwen3.5:9b`, contexto `96K`, KV Cache `q8_0`)
@@ -26,20 +40,27 @@ Prova de conceito (POC) de um **RPG 2D Pixel Art determinístico** desenvolvido 
 
 ```text
 rpg_v0/
-├── AGENTS.md                  # Invariantes técnicos, limites de linhas, cobertura e regras de arquitetura
+├── AGENTS.md                  # Invariantes arquiteturais, limites de linhas, cobertura e regras da IA
 ├── Cargo.toml                 # Dependências enxutas e perfis de compilação rápida
 ├── openspec/                  # Especificações formais (SDD), config.yaml e histórico de mudanças
 ├── assets/
-│   ├── data/                  # Catálogos e definições estáticas em JSON (tiles, itens, mapas)
-│   └── sprites/               # Spritesheets pixel art (16x16 px)
+│   ├── data/                  # Definições estáticas em JSON (tiles, mapas, monstros, skills, itens)
+│   └── sprites/               # Spritesheets pixel art 2D top-down (16x16 px)
 └── src/
     ├── lib.rs                 # Exportação pública dos módulos para testes e binário
-    ├── main.rs                # Loop principal da janela Macroquad (960x540 -> 320x180)
-    ├── state.rs               # Estado raiz conectando lógica, dados e renderização
-    ├── core/                  # Domínio puro e determinístico (ZERO imports de macroquad)
-    │   └── grid/              # Grid 20x11, conversão pixel/tile, colisão ortogonal e *_tests.rs
+    ├── main.rs                # Game loop (960x540 -> 320x180): poll_input -> world.tick -> draw
+    ├── core/                  # FUNCTIONAL CORE — Simulação pura (ZERO imports de macroquad)
+    │   ├── world.rs           # Estado raiz (WorldState) e avanço de tempo tick(dt, commands)
+    │   ├── command.rs         # Intenções puras do jogador (Move, BasicAttack, UseSkill)
+    │   ├── event.rs           # Eventos emitidos pelo core (DamagePopup, HitEffect, EntityDied)
+    │   ├── rng.rs             # Wrapper determinístico (ChaCha8Rng) para crítico, esquiva e drops
+    │   ├── grid/              # Mapa 2D top-down, conversão pixel/tile, colisão e *_tests.rs
+    │   └── combat/            # Atributos, timers de ASPD/cast/cooldown e fórmulas de dano
     ├── data/                  # Desserialização, validação JSON via serde e *_tests.rs
-    └── render/                # Câmera 2D, desenho pixel art e captura de input (WASD / Setas)
+    └── platform/              # IMPERATIVE SHELL — Única camada que importa macroquad
+        ├── camera.rs          # Câmera 2D ortogonal (320x180)
+        ├── input.rs           # Captura de teclado/mouse convertida em Vec<Command>
+        └── render.rs          # Desenho pixel art (lê &WorldState imutável + Vec<GameEvent>)
 ```
 
 ---
@@ -62,7 +83,7 @@ cargo install cargo-llvm-cov
 ```bash
 cargo run
 ```
-* **Controles:** `W A S D` ou **Setas direcionais** para movimentação ortogonal no grid.
+* **Controles:** `W A S D` ou **Setas direcionais** para movimentação 2D top-down.
 
 ### Rodar Testes, Linter e Cobertura
 ```bash
@@ -70,20 +91,21 @@ cargo run
 cargo clippy --all-targets -- -D warnings && cargo test
 
 # Resumo de cobertura (>= 90% em core/ e data/)
-cargo llvm-cov -q --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --summary-only
+cargo llvm-cov -q --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --summary-only
 
 # Relatório visual interativo em HTML
-cargo llvm-cov --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --html --open
+cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --html --open
 ```
 
 ---
 
 ## 📋 Roadmap (SDD / OpenSpec)
 
-- [x] **`grid-movement`:** World grid determinístico (`20x11` tiles de `16x16` px), movimentação ortogonal do jogador, colisão com paredes/limites e renderização placeholder.
+- [x] **`grid-movement`:** World grid base (`20x11` tiles de `16x16` px), movimentação ortogonal do jogador, colisão com limites/paredes e renderização placeholder.
 - [x] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
+- [ ] **`realtime-shell-refactor`:** Adoção explícita de *Functional Core, Imperative Shell* (`src/platform/input.rs` + `render.rs`), introdução de `Command`, `GameEvent`, `SeededRng` e `world.tick(dt, commands)`.
 - [ ] **`core-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
-- [ ] **`map-loader`:** Carregamento de mapas e layouts de fases a partir de `assets/data/*.json`.
+- [ ] **`map-loader`:** Carregamento de mapas e layouts de fases 2D top-down a partir de `assets/data/*.json`.
 - [ ] **`pixel-sprites`:** Substituição dos placeholders por spritesheets `16x16` com `FilterMode::Nearest` e animações direcionais.
-- [ ] **`turn-combat`:** Sistema determinístico de atributos, turnos e combate no `src/core/`.
-- [ ] **`inventory-dialogue`:** Inventário baseado em dados e árvore de diálogos com NPCs.
+- [ ] **`realtime-combat`:** Sistema em tempo real de atributos, velocidade de ataque, conjuração, *cooldowns*, IA básica de inimigos e popups de dano.
+- [ ] **`inventory-dialogue`:** Inventário, *drops* aleatórios baseados em dados e interação com NPCs.

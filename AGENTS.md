@@ -1,35 +1,55 @@
-# Project Rules: RPG Pixel Art (Rust + Macroquad)
+# Project Rules: 2D Top-Down Action RPG (Rust + Macroquad)
 
 ## 0. Agent Execution Rules
 - **Stop-on-Success Rule:** Once a command succeeds (`exit code 0`), **DO NOT** run it again "to double-check" or "confirm". Immediately proceed to the next step or answer the user.
 - **Retry Limit on Failure:** If a command fails or times out (`exit code != 0`), you may retry at most **2 times** with a different approach. If it still fails, stop and report the error to the user.
 
 ## 1. Tech Stack & Invariants
-- **Stack:** Rust + `macroquad` 0.4.14 + `serde` + `serde_json`.
+- **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
+- **Stack:** Rust (Edition 2021) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
 - **Pixel Art:** Virtual resolution `320x180`, tile size `16x16` px. Always apply `FilterMode::Nearest` on all textures.
 - **Validation:** Run `cargo clippy --all-targets -- -D warnings && cargo test` before marking any task `[x]`. Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
 - **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
   1. **Overall % summary:**
-     `cargo llvm-cov -q --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --summary-only`
+     `cargo llvm-cov -q --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --summary-only`
   2. **Line-by-line inspection** (outputs all production files; lines prefixed with `0|` are uncovered):
-     `cargo llvm-cov -q --lib --text --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)"`
+     `cargo llvm-cov -q --lib --text --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)"`
 
 ## 2. Context Engineering & File Size Limits (Strict)
 - **Hard Line Limit & Test Separation:**
   - Every production `.rs` file **MUST stay under 200 lines** and contain **NO inline `#[cfg(test)]` blocks**.
   - Unit tests **MUST live in dedicated sibling files** named `<module>_tests.rs` (max 250 lines), linked at the bottom of `<module>.rs` via:
     `#[cfg(test)] #[path = "<module>_tests.rs"] mod <module>_tests;`
-- **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), split it into cohesive submodules inside its directory (e.g., `src/core/combat/calc.rs`, `src/core/combat/effects.rs`) BEFORE adding new code.
-- **Data-Driven Design:** Never hardcode item lists, enemy stats, dialogue trees, or map layouts in `.rs` files. Store them in `assets/data/*.json` and deserialize with `serde`.
+- **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), split it into cohesive submodules inside its directory (e.g., `src/core/combat/calc.rs`, `src/core/combat/timers.rs`) BEFORE adding new code.
+- **Data-Driven Design:** Never hardcode item lists, enemy stats, skill definitions, loot tables, or map layouts in `.rs` files. Store them in `assets/data/*.json` and deserialize with `serde`.
 - **Minimal Context Reads:** Only read the specific module file(s) required for the current `tasks.md` item. Never dump entire directories or unrelated modules.
 - **Meaningful Assertions:** Every `#[test]` function MUST contain at least one explicit assertion (`assert!`, `assert_eq!`, `assert_ne!`, or `matches!`) verifying return values or state changes. Tests that only call functions without asserting outcomes are forbidden.
+- **Test Integrity & Anti-Cheating Rule (Strict):**
+  - **NEVER** weaken, bypass, or alter game logic/invariants in production code (`src/core/`, `src/data/`) merely to make a failing test pass.
+  - When refactoring signatures (e.g., moving to `tick(dt, commands)`), preserve all existing assertions and behavioral invariants from old tests; adapt the test setup to the new API rather than diluting assertions.
+  - **NEVER** delete existing test cases or replace specific `assert_eq!` checks with loose `assert!(result.is_ok())` checks.
 
-## 3. Decoupled Architecture
-- `src/core/`: Pure deterministic game logic (grid, stats, combat, inventory, quests). **FORBIDDEN to import `macroquad`**. Every public function must have unit tests.
-- `src/data/`: JSON deserialization (`serde_json`) and asset validation.
-- `src/render/`: Thin rendering, camera, sprites, and input layer (the **ONLY** layer allowed to import `macroquad`).
-- **No Engine Mocks:** Never create wrapper traits or monkey-patches to mock `macroquad` or `render::*` input functions. Keep `render/` thin and test only pure logic/math helpers that accept resolved input values as parameters.
-- `src/lib.rs` exports `pub mod core; pub mod data; pub mod render;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
+
+## 3. Architecture: Functional Core, Imperative Shell
+This project strictly enforces **Functional Core, Imperative Shell** (not Hexagonal `dyn Trait` ports/adapters and not ECS) to maximize unit testability, deterministic simulation with seeded RNG, and minimal context overhead for local LLMs:
+
+- **`src/core/` (Functional Core):**
+  - Pure game state (`WorldState`) and real-time simulation loop: `pub fn tick(&mut self, dt: f32, commands: &[Command]) -> Vec<GameEvent>`.
+  - **FORBIDDEN to import `macroquad`**.
+  - **Controlled Randomness:** All randomness (crits, hit/evasion, damage variance, loot drops) MUST use a `SeededRng` (`ChaCha8Rng`) stored inside `WorldState`. Never call `rand::thread_rng()` or `macroquad::rand` inside `core/`.
+  - **Event-Driven Output:** Never trigger visuals or audio from `core/`. Emit pure `GameEvent` variants (e.g., `DamageDealt`, `SkillCast`, `EntityDefeated`) returned by `tick()`.
+- **`src/data/` (Data & Validation):**
+  - JSON deserialization (`serde_json`) and asset validation. **FORBIDDEN to import `macroquad`**.
+- **`src/platform/` (Imperative Shell):**
+  - The **ONLY** layer allowed to import `macroquad` (besides `src/main.rs`).
+  - Strictly split responsibilities into dedicated submodules:
+    - `src/platform/input.rs`: Polls `macroquad` keyboard/mouse and translates them into pure `Vec<Command>`. Never mutates `WorldState`.
+    - `src/platform/render.rs`: Accepts `&WorldState` (**immutable reference only**) and `&[GameEvent]` to draw sprites, UI bars, and damage popups. Never mutates game state.
+    - `src/platform/camera.rs`: Manages the 2D `320x180` orthographic camera and screen-to-world coordinate conversion.
+- **`src/main.rs` (Entrypoint):**
+  - Thin loop (~40 lines) orchestrating: `let cmds = platform::input::poll(); let events = world.tick(dt, &cmds); platform::render::draw(&world, &events, &assets);`.
+- **No Engine Mocks:** Never create wrapper traits or monkey-patches to mock `macroquad` or `platform::*` functions.
+- `src/lib.rs` exports `pub mod core; pub mod data; pub mod platform;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
 
 ## 4. Idiomatic Rust & Agent Style
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
@@ -39,4 +59,4 @@
 
 ## 5. Macroquad & Bug Isolation Rules
 - **Camera2D Y-Axis (Strict):** `Camera2D::from_display_rect` is **FORBIDDEN** (it flips the Y-axis). Always use `Camera2D { target: vec2(160.0, 90.0), zoom: vec2(2.0 / 320.0, 2.0 / 180.0), ..Default::default() }`.
-- **Bug Isolation:** If `cargo test` passes in `src/core/`, **DO NOT** touch `src/core/`. Fix the bug strictly in `src/render/`.
+- **Bug Isolation:** If `cargo test` passes in `src/core/`, **DO NOT** touch `src/core/`. Fix the bug strictly in `src/platform/`.

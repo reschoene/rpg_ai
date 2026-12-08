@@ -1,0 +1,5 @@
+schema: spec-driven
+skip_specs: true
+# Esta é uma refatoração puramente arquitetural (Functional Core, Imperative Shell) sem alterar requisitos funcionais existentes.
+# Os specs em openspec/specs/ definem capacidades do sistema que serão implementadas durante a mudança.
+created: 2026-12-08
