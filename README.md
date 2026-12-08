@@ -81,7 +81,7 @@ cargo llvm-cov --lib --ignore-filename-regex "(render|main\.rs|.*_tests\.rs)" --
 ## 📋 Roadmap (SDD / OpenSpec)
 
 - [x] **`grid-movement`:** World grid determinístico (`20x11` tiles de `16x16` px), movimentação ortogonal do jogador, colisão com paredes/limites e renderização placeholder.
-- [ ] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
+- [x] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
 - [ ] **`core-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
 - [ ] **`map-loader`:** Carregamento de mapas e layouts de fases a partir de `assets/data/*.json`.
 - [ ] **`pixel-sprites`:** Substituição dos placeholders por spritesheets `16x16` com `FilterMode::Nearest` e animações direcionais.
