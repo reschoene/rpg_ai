@@ -7,7 +7,7 @@ mod tests {
         let state = WorldState::new();
         
         // Verify player starts at expected position (center of world)  
-        assert_eq!(state.player.x, 80);
+        assert_eq!(state.player.x, 144);
         assert_eq!(state.player.y, 80);
     }
 
@@ -16,7 +16,7 @@ mod tests {
         let mut state = WorldState::with_seed(42);
         
         // Verify player starts at expected position (center of world)  
-        assert_eq!(state.player.x, 80);
+        assert_eq!(state.player.x, 144);
         assert_eq!(state.player.y, 80);
 
         // Verify RNG was initialized with seed and produces a value
@@ -29,7 +29,7 @@ mod tests {
         let state: WorldState = Default::default();
         
         // Default should create player at center  
-        assert_eq!(state.player.x, 80);
+        assert_eq!(state.player.x, 144);
         assert_eq!(state.player.y, 80);
     }
 
@@ -51,7 +51,7 @@ mod tests {
         // Verify we can access the player (via public field)  
         let player: &crate::core::grid::collision::Player = &state.player;
         
-        assert_eq!(player.x, 80);
+        assert_eq!(player.x, 144);
     }
 
     #[test]

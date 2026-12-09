@@ -1,6 +1,6 @@
 // src/core/world.rs - Estado funcional do mundo com simulação contínua (ZERO imports de macroquad)
 
-use std::io::{self, Write};
+use std::io::Write;
 use crate::core::{command::Command, event::GameEvent, grid::collision::Player, grid::world::GridWorld};
 use super::rng::SeededRng;
 
@@ -21,13 +21,14 @@ impl Default for WorldState {
 
 /// Cria novo estado do jogo com mundo vazio e jogador no centro.
 impl WorldState {
-    /// Inicializa o mundo com player na posição central (80, 80).
+    /// Inicializa o mundo com player no tile central mais próximo possível (X=144, Y=80).
     pub fn new() -> Self {
         let world = GridWorld::new();
         
-        // Player inicializado em tile central (aproximadamente pixel 80, 80)
+        // Player inicializado em tile central: X=9*16=144px (mais próximo do centro 160), 
+        // Y=5*16=80px (centro vertical de mundo com altura 176px)
         let initial_direction = crate::core::grid::collision::Direction::South;
-        let player = Player::new(80, 80, initial_direction);
+        let player = Player::new(144, 80, initial_direction);
 
         WorldState {
             grid: world,
@@ -41,9 +42,9 @@ impl WorldState {
     pub fn with_seed(seed: u64) -> Self {
         let world = GridWorld::new();
         
-        // Player inicializado em tile central (aproximadamente pixel 80, 80)
+        // Player inicializado em tile central (aproximadamente pixel 144, 80)
         let initial_direction = crate::core::grid::collision::Direction::South;
-        let player = Player::new(80, 80, initial_direction);
+        let player = Player::new(144, 80, initial_direction);
 
         WorldState {
             grid: world,

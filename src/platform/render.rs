@@ -1,6 +1,5 @@
 // src/platform/render.rs - Renderização do mundo (ÚNICA camada com macroquad além main.rs)
 
-use std::io::{self, Write};
 use crate::core::{grid::collision::Player, grid::world::GridWorld};
 use crate::platform::camera::create_camera;
 use macroquad::prelude::*;
@@ -10,9 +9,10 @@ pub fn draw_world(world: &GridWorld, player: &Player) {
     // Configura a câmera 2D para viewport fixo 320x180 pixels (sem from_display_rect que inverte Y conforme regras AGENTS.md)
     
     let cam = create_camera();
-    set_default_camera();
 
-    // Limpa o fundo com cor escura (cor de fundo do jogo)
+    set_camera(&cam);
+
+    // Limpa o fundo com cor escura (cor de fundo do jogo) - na resolução da janela para texto nítido
     clear_background(Color::from_rgba(24, 28, 36, 255));
 
     let size = 16.0; // TILE_SIZE fixo (16px) para renderização alinhada ao grid
@@ -39,13 +39,14 @@ pub fn draw_world(world: &GridWorld, player: &Player) {
         Color::from_rgba(255, 0, 0, 255), // Vermelho brilhante para o jogador - DEBUG
     );
 
-    // Debug: mostra posição do player em texto (para ver se está correto) - sobreposto ao jogador
-    draw_text(&format!("Player at ({}, {})", player.x, player.y), 
+    set_default_camera(); // Volta para resolução da janela (960x540) para desenhar texto nítido
+    
+    // Debug: mostra posição do player em texto - sobreposto ao jogador, agora na alta resolução da tela
+    draw_text(format!("Player at ({}, {})", player.x, player.y), 
               10.0, 20.0,   // Posição fixa no canto superior esquerdo para sempre visível
-              14.0, 
+              20.0,         // Tamanho de fonte legível (aproximadamente 10px na janela)
               Color::from_rgba(255, 255, 255, 255)); // Branco para debug
 
-    set_default_camera();
 }
 
 
