@@ -84,8 +84,8 @@ pub struct Tile {
 /// Mundo grid determinístico com world bounds fixos (20×11 tiles)
 #[derive(Debug, Clone)]
 pub struct GridWorld {
-    pub tiles: Vec<Tile>,           // [y * WIDTH_TILES + x] flat vec, 16x16 px cada tile
-    pub bounds: WorldBounds,        // (0..20) × (0..11)
+    pub tiles: Vec<Tile>,           // [y * WORLD_WIDTH + x] flat vec, 16x16 px cada tile
+    pub bounds: WorldBounds,        // (0..=WORLD_WIDTH_TILES-1) × (0..=WORLD_HEIGHT_TILES-1)
 }
 
 impl Default for GridWorld {
