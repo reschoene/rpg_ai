@@ -1,5 +1,5 @@
 use macroquad::prelude::*;
-use rpg_ai::{render, state}; // Import GameState from crate root
+use rpg_ai::{platform, core}; // Import WorldState from crate root
 
 fn window_conf() -> Conf {
     Conf {
@@ -13,15 +13,18 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    // Inicializa estado do jogo com mundo vazio e jogador no centro (80, 80)
-    let mut state = state::GameState::default_new();
+    // Inicializa WorldState com mundo vazio e jogador no centro (80, 80)
+    let mut world = core::world::WorldState::new();
 
     loop {
-        // Processa input de movimento por frame
-        state.process_input();
+        // Processa input de movimento por frame via platform layer -> retorna Vec<Command>
+        let commands = platform::input::poll_commands();
 
-        // Renderiza world grid e player usando draw_world(&state.world, &state.player)
-        render::world::draw_world(state.world_ref(), state.player_ref());
+        // Simula um tick da simulação em tempo real (atualiza posição do jogador e gera eventos)
+        world.tick(get_frame_time(), &commands);
+
+        // Renderiza usando referências imutáveis (&WorldState.grid, &WorldState.player)
+        platform::render::draw_world(&world.grid, &world.player);
 
         next_frame().await;
     }
