@@ -1,5 +1,6 @@
 // src/core/world.rs - Estado funcional do mundo com simulação contínua (ZERO imports de macroquad)
 
+use std::io::{self, Write};
 use crate::core::{command::Command, event::GameEvent, grid::collision::Player, grid::world::GridWorld};
 use super::rng::SeededRng;
 
@@ -65,6 +66,18 @@ impl WorldState {
         self.elapsed_time += dt;
 
         let mut events = Vec::new();
+
+        // Debug: escreve coordenadas do player em arquivo log a cada tick
+        if let Ok(mut file) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open("/tmp/rpg_debug.log") {
+            
+            writeln!(file, "Tick {}: Player at ({}, {})", 
+                     self.elapsed_time.round(),
+                     self.player.x, 
+                     self.player.y).ok();
+        }
 
         for &command in commands {
             match command {

@@ -1,21 +1,23 @@
 // src/platform/render.rs - Renderização do mundo (ÚNICA camada com macroquad além main.rs)
 
-use crate::core::{grid::collision::Player, grid::world::{GridWorld, TILE_SIZE}};
+use std::io::{self, Write};
+use crate::core::{grid::collision::Player, grid::world::GridWorld};
+use crate::platform::camera::create_camera;
 use macroquad::prelude::*;
 
 /// Desenha o mundo e o jogador usando &WorldState imutável.
 pub fn draw_world(world: &GridWorld, player: &Player) {
     // Configura a câmera 2D para viewport fixo 320x180 pixels (sem from_display_rect que inverte Y conforme regras AGENTS.md)
     
-    let cam = Camera2D { target: vec2(160.0, 90.0), zoom: vec2(TILE_SIZE as f32 / world.pixel_dimensions().0 as f32, TILE_SIZE as f32 / world.pixel_dimensions().1 as f32), ..Default::default() };
-    set_camera(&cam);
+    let cam = create_camera();
+    set_default_camera();
 
     // Limpa o fundo com cor escura (cor de fundo do jogo)
     clear_background(Color::from_rgba(24, 28, 36, 255));
 
-    let size = TILE_SIZE as f32;
-
-    // Desenha todos os tiles no grid
+    let size = 16.0; // TILE_SIZE fixo (16px) para renderização alinhada ao grid
+    
+    // Desenha todos os tiles no grid - alinhamento perfeito ao grid com tamanho exato de 16px por tile
     for y in 0..=world.bounds.bottom_tile {
         for x in 0..=world.bounds.right_tile {
             let color = if world.is_solid_at(x, y) {
@@ -24,21 +26,28 @@ pub fn draw_world(world: &GridWorld, player: &Player) {
                 Color::from_rgba(210, 195, 165, 255) // Cor do chão (bege claro)
             };
 
-            draw_rectangle(x as f32 * size, y as f32 * size, size + 1.0, size + 1.0, color);
+            draw_rectangle(x as f32 * size, y as f32 * size, size, size, color);
         }
     }
 
-    // Desenha o jogador como um quadrado vermelho (usando x e y diretos do Player)
+    // Desenha o jogador como um quadrado vermelho (usando x e y diretos do Player - alinhados ao grid)
     draw_rectangle(
-        player.x as f32 - 16.0 / 2.0,
-        player.y as f32 - 16.0 / 2.0,
-        size + 1.0,
-        size + 1.0,
-        Color::from_rgba(220, 60, 60, 255), // Vermelho para o jogador
+        player.x as f32,   // Posição exata no grid sem offset para centralizar
+        player.y as f32,    // Posição exata no grid sem offset para centralizar
+        size,                // Largura: TILE_SIZE = 16px (exatamente alinhado ao grid)
+        size,                // Altura: igual à largura para quadrado perfeito de 16x16px
+        Color::from_rgba(255, 0, 0, 255), // Vermelho brilhante para o jogador - DEBUG
     );
+
+    // Debug: mostra posição do player em texto (para ver se está correto) - sobreposto ao jogador
+    draw_text(&format!("Player at ({}, {})", player.x, player.y), 
+              10.0, 20.0,   // Posição fixa no canto superior esquerdo para sempre visível
+              14.0, 
+              Color::from_rgba(255, 255, 255, 255)); // Branco para debug
 
     set_default_camera();
 }
+
 
 /// Desenha um popup de texto flutuante (ex: dano recebido).
 pub fn draw_damage_popup(text: &str) {
@@ -63,3 +72,4 @@ pub fn draw_ui(player: &Player) {
 
     draw_rectangle(-40.0, -60.0, 80.0, 10.0, health_color);
 }
+
