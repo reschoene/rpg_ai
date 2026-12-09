@@ -1,3 +1,4 @@
+cat << 'EOF' > AGENTS.md
 # Project Rules: 2D Top-Down Action RPG (Rust + Macroquad)
 
 ## 0. Agent Execution Rules
@@ -26,9 +27,9 @@
 - **Meaningful Assertions:** Every `#[test]` function MUST contain at least one explicit assertion (`assert!`, `assert_eq!`, `assert_ne!`, or `matches!`) verifying return values or state changes. Tests that only call functions without asserting outcomes are forbidden.
 - **Test Integrity & Anti-Cheating Rule (Strict):**
   - **NEVER** weaken, bypass, or alter game logic/invariants in production code (`src/core/`, `src/data/`) merely to make a failing test pass.
-  - When refactoring signatures (e.g., moving to `tick(dt, commands)`), preserve all existing assertions and behavioral invariants from old tests; adapt the test setup to the new API rather than diluting assertions.
+  - During refactoring or polish changes, existing `*_tests.rs` files are **read-only contracts**: never modify them; preserve public re-exports (`pub use`) in the parent module if splitting internal submodules.
+  - When refactoring signatures in feature changes, preserve all existing assertions and behavioral invariants from old tests; adapt the test setup to the new API rather than diluting assertions.
   - **NEVER** delete existing test cases or replace specific `assert_eq!` checks with loose `assert!(result.is_ok())` checks.
-
 
 ## 3. Architecture: Functional Core, Imperative Shell
 This project strictly enforces **Functional Core, Imperative Shell** (not Hexagonal `dyn Trait` ports/adapters and not ECS) to maximize unit testability, deterministic simulation with seeded RNG, and minimal context overhead for local LLMs:
@@ -53,10 +54,12 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
 
 ## 4. Idiomatic Rust & Agent Style
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
+- **Concise Docstrings:** Add single-line `///` docstrings on `pub` items; avoid verbose multi-paragraph doc comments that inflate line counts.
 - **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
 - **YAGNI & KISS:** Implement strictly what is requested in the current `spec.md`. Favor flat `struct`s, `enum`s, and explicit IDs (`u32` or `String` keys) over generic traits, complex lifetimes, or `Rc<RefCell<>>`.
 - **Safe Error Handling:** Never use `.unwrap()` or `.expect()` in runtime/loading paths; propagate `Result` or fallback safely.
 
 ## 5. Macroquad & Bug Isolation Rules
-- **Camera2D Y-Axis (Strict):** `Camera2D::from_display_rect` is **FORBIDDEN** (it flips the Y-axis). Always use `Camera2D { target: vec2(160.0, 90.0), zoom: vec2(2.0 / 320.0, 2.0 / 180.0), ..Default::default() }`.
+## 5. Macroquad & Bug Isolation Rules
+- **Local Macroquad Knowledge Base:** Before writing or fixing code in `src/platform/` or `src/main.rs`, read `docs/macroquad/INDEX.md` and the specific topic file (`camera.md`, `camera_follow.md`, `textures.md`, `shapes_ui.md`, `combat_fx.md`, `input_loop.md`, or `audio.md`). Never guess Macroquad APIs or coordinate ranges.
 - **Bug Isolation:** If `cargo test` passes in `src/core/`, **DO NOT** touch `src/core/`. Fix the bug strictly in `src/platform/`.
