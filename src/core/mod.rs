@@ -1,5 +1,3 @@
-// Lógica pura e determinística do RPG (proibido importar macroquad aqui)
-
 pub mod command;
 pub mod event;
 pub mod grid;
