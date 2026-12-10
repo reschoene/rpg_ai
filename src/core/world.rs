@@ -1,13 +1,13 @@
 // src/core/world.rs - Estado funcional do mundo com simulação contínua (ZERO imports de macroquad)
 
-use std::io::Write;
-use crate::core::{command::Command, event::GameEvent, grid::collision::Player, grid::world::GridWorld};
+use crate::core::{command::Command, event::GameEvent, grid::collision::Player};
 use super::rng::SeededRng;
+use crate::core::grid::world as grid_world; // Import GridWorld and pixel_to_tile
 
 /// Estado central do jogo: conecta Grid e Player para simulação em tempo real.
 #[derive(Debug)]
 pub struct WorldState {
-    pub grid: GridWorld,
+    pub grid: grid_world::GridWorld,
     pub player: Player,
     pub rng: SeededRng,
     pub elapsed_time: f32,
@@ -23,8 +23,8 @@ impl Default for WorldState {
 impl WorldState {
     /// Inicializa o mundo com player no tile central mais próximo possível (X=144, Y=80).
     pub fn new() -> Self {
-        let world = GridWorld::new();
-        
+        let world = grid_world::GridWorld::new();
+
         // Player inicializado em tile central: X=9*16=144px (mais próximo do centro 160), 
         // Y=5*16=80px (centro vertical de mundo com altura 176px)
         let initial_direction = crate::core::grid::collision::Direction::South;
@@ -40,8 +40,8 @@ impl WorldState {
 
     /// Cria novo estado com seed fixo para testes determinísticos.
     pub fn with_seed(seed: u64) -> Self {
-        let world = GridWorld::new();
-        
+        let world = grid_world::GridWorld::new();
+
         // Player inicializado em tile central (aproximadamente pixel 144, 80)
         let initial_direction = crate::core::grid::collision::Direction::South;
         let player = Player::new(144, 80, initial_direction);
@@ -68,18 +68,6 @@ impl WorldState {
 
         let mut events = Vec::new();
 
-        // Debug: escreve coordenadas do player em arquivo log a cada tick
-        if let Ok(mut file) = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open("/tmp/rpg_debug.log") {
-            
-            writeln!(file, "Tick {}: Player at ({}, {})", 
-                     self.elapsed_time.round(),
-                     self.player.x, 
-                     self.player.y).ok();
-        }
-
         for &command in commands {
             match command {
                 Command::MoveNorth => {
@@ -88,50 +76,33 @@ impl WorldState {
                         events.push(GameEvent::MovementBlocked);
                     } else {
                         // Sucesso: emite evento com nova posição do jogador
-                        let _ = crate::core::grid::world::GridWorld::pixel_to_tile(
-                            self.player.x, 
-                            self.player.y - 16
-                        );
-
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },
-                
+
                 Command::MoveSouth => {
                     if !self.player.try_move(&self.grid, 0, 16) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        let _ = crate::core::grid::world::GridWorld::pixel_to_tile(
-                            self.player.x, 
-                            self.player.y + 16
-                        );
-
+                        // Sucesso: emite evento com nova posição do jogador
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },
-                
+
                 Command::MoveWest => {
                     if !self.player.try_move(&self.grid, -16, 0) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        let _ = crate::core::grid::world::GridWorld::pixel_to_tile(
-                            self.player.x - 16, 
-                            self.player.y
-                        );
-
+                        // Sucesso: emite evento com nova posição do jogador
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },
-                
+
                 Command::MoveEast => {
                     if !self.player.try_move(&self.grid, 16, 0) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        let _ = crate::core::grid::world::GridWorld::pixel_to_tile(
-                            self.player.x + 16, 
-                            self.player.y
-                        );
-
+                        // Sucesso: emite evento com nova posição do jogador
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },

@@ -17,16 +17,10 @@ pub fn draw_world(world: &GridWorld, player: &Player) {
 
     let size = 16.0; // TILE_SIZE fixo (16px) para renderização alinhada ao grid
     
-    // Desenha todos os tiles no grid - alinhamento perfeito ao grid com tamanho exato de 16px por tile
+    // Desenha todos os tiles no grid usando iterator idiomático
     for y in 0..=world.bounds.bottom_tile {
         for x in 0..=world.bounds.right_tile {
-            let color = if world.is_solid_at(x, y) {
-                Color::from_rgba(70, 75, 90, 255) // Cor de parede (cinza escuro)
-            } else {
-                Color::from_rgba(210, 195, 165, 255) // Cor do chão (bege claro)
-            };
-
-            draw_rectangle(x as f32 * size, y as f32 * size, size, size, color);
+            draw_tile_at(x, y, world, &cam, size);
         }
     }
 
@@ -50,6 +44,24 @@ pub fn draw_world(world: &GridWorld, player: &Player) {
 }
 
 
+/// Desenha um tile em (x, y) com a cor apropriada. Função privada para evitar repetição no loop principal.
+fn draw_tile_at(
+    x: u32, 
+    y: u32, 
+    world: &GridWorld, 
+    _cam: &Camera2D, 
+    size: f32
+) {
+    let color = if world.is_solid_at(x, y) {
+        Color::from_rgba(70, 75, 90, 255) // Cor de parede (cinza escuro)
+    } else {
+        Color::from_rgba(210, 195, 165, 255) // Cor do chão (bege claro)
+    };
+
+    draw_rectangle(x as f32 * size, y as f32 * size, size, size, color);
+}
+
+
 /// Desenha um popup de texto flutuante (ex: dano recebido).
 pub fn draw_damage_popup(text: &str) {
     let font_size = 14.0;
@@ -60,6 +72,7 @@ pub fn draw_damage_popup(text: &str) {
         draw_text(text, -font_size / 2.0, -font_size * 1.5, font_size, color);
     }
 }
+
 
 /// Desenha barras de vida e UI do jogador (placeholder para expansão futura).
 pub fn draw_ui(player: &Player) {

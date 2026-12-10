@@ -18,24 +18,27 @@ impl SeededRng {
         rand::RngCore::next_u32(&mut self.0)
     }
 
-    /// Verifica se evento ocorre com probabilidade dada em percentual (ex: 50 = 50%).
-    /// Usa rand::random() que é não-determinístico - adequado para runtime onde aleatoriedade real é desejada.
-    pub fn chance(percent: u8) -> bool {
-        rand::random::<u32>() < percent as u32
+    /// Verifica se evento ocorre com probabilidade dada em percentual (0..=100).
+    pub fn chance(&mut self, percent: u8) -> bool {
+        if percent == 0 {
+            return false;
+        }
+        if percent >= 100 {
+            return true;
+        }
+        let roll = u64::from(self.next_u32());
+        let threshold = (u64::from(percent) * (u64::from(u32::MAX) + 1)) / 100;
+        roll < threshold
     }
 
-    /// Cria novo SeededRng usando seed fixo para runtime (conveniência).
+    /// Cria novo SeededRng usando seed aleatório do sistema para runtime.
     pub fn new() -> Self {
         Self(ChaCha8Rng::seed_from_u64(rand::random::<u64>()))
     }
-
 }
 
-/// Implementação Default que usa `new()` para criar RNG com seed aleatório.
 impl Default for SeededRng {
     fn default() -> Self {
-        Self(ChaCha8Rng::seed_from_u64(rand::random::<u64>()))
+        Self::new()
     }
 }
-
-#[cfg(test)] #[path = "rng_tests.rs"] mod rng_tests;

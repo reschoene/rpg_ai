@@ -22,7 +22,7 @@ rules:
     - "Agrupe os checkboxes em pequenas secoes numeradas (## 1. ..., ## 2. ...) com no maximo 3 checkboxes por grupo para caber em um unico turno."
     - "Todo grupo que alterar src/core/ ou src/data/ DEVE ter um checkbox exclusivo para criar testes unitarios."
     - "Encerre cada grupo intermediario com: Validar com cargo clippy --all-targets -- -D warnings && cargo test."
-    - "Inclua sempre um grupo final de fechamento com o checkbox: Validar cobertura >= 90% com cargo llvm-cov -q --lib --ignore-filename-regex '(render|main\.rs|.*_tests\.rs)' --summary-only."
+    - "Inclua sempre um grupo final de fechamento com o checkbox: Validar cobertura >= 90% com cargo llvm-cov -q --lib --ignore-filename-regex '(platform|main.rs|.*_tests.rs)' --summary-only."
 
 operations:
   apply: |

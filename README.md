@@ -8,7 +8,7 @@ Prova de conceito (POC) de um **Action RPG 2D Pixel Art (Top-Down) em tempo real
 
 1. **Action RPG 2D Fluido e Original:** Construir um RPG 2D top-down com movimentação ágil, combate em tempo real baseado em atributos (velocidade de ataque, tempo de conjuração, *cooldowns*, números flutuantes de dano) e aleatoriedade controlada (críticos, esquiva e *drops*).
 2. **Arquitetura *Functional Core, Imperative Shell*:** Isolar completamente a simulação e as regras do jogo (`src/core/`) da camada de entrada/renderização (`src/platform/`), garantindo testes unitários ultrarrápidos sem dependências gráficas.
-3. **Engenharia de Contexto para Modelos Locais:** Estruturar arquivos pequenos (< 200 linhas de produção, testes isolados em `*_tests.rs`), orientados a dados (`assets/data/*.json`) e especificações formais para maximizar a precisão de agentes de código locais rodando em hardware de consumo (8 GB VRAM).
+3. **Engenharia de Contexto para Modelos Locais:** Estruturar arquivos pequenos (< 200 linhas de produção, testes isolados em `*_tests.rs`), orientados a dados (`assets/data/*.json`), base de conhecimento local offline (`docs/macroquad/`) e especificações formais para maximizar a precisão de agentes de código locais rodando em hardware de consumo (8 GB VRAM).
 
 ---
 
@@ -42,6 +42,8 @@ O projeto adota o padrão **Functional Core, Imperative Shell** (também conheci
 rpg_v0/
 ├── AGENTS.md                  # Invariantes arquiteturais, limites de linhas, cobertura e regras da IA
 ├── Cargo.toml                 # Dependências enxutas e perfis de compilação rápida
+├── docs/
+│   └── macroquad/             # Base de conhecimento offline do Macroquad 0.4.14 (Progressive Disclosure)
 ├── openspec/                  # Especificações formais (SDD), config.yaml e histórico de mudanças
 ├── assets/
 │   ├── data/                  # Definições estáticas em JSON (tiles, mapas, monstros, skills, itens)
@@ -58,7 +60,7 @@ rpg_v0/
     │   └── combat/            # Atributos, timers de ASPD/cast/cooldown e fórmulas de dano
     ├── data/                  # Desserialização, validação JSON via serde e *_tests.rs
     └── platform/              # IMPERATIVE SHELL — Única camada que importa macroquad
-        ├── camera.rs          # Câmera 2D ortogonal (320x180)
+        ├── camera.rs          # Câmera 2D ortogonal (320x180) e follow clamped
         ├── input.rs           # Captura de teclado/mouse convertida em Vec<Command>
         └── render.rs          # Desenho pixel art (lê &WorldState imutável + Vec<GameEvent>)
 ```
@@ -104,7 +106,7 @@ cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" 
 - [x] **`grid-movement`:** World grid base (`20x11` tiles de `16x16` px), movimentação ortogonal do jogador, colisão com limites/paredes e renderização placeholder.
 - [x] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
 - [x] **`realtime-shell-refactor`:** Adoção explícita de *Functional Core, Imperative Shell* (`src/platform/input.rs` + `render.rs`), introdução de `Command`, `GameEvent`, `SeededRng` e `world.tick(dt, commands)`.
-- [ ] **`core-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
+- [x] **`code-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
 - [ ] **`map-loader`:** Carregamento de mapas e layouts de fases 2D top-down a partir de `assets/data/*.json`.
 - [ ] **`pixel-sprites`:** Substituição dos placeholders por spritesheets `16x16` com `FilterMode::Nearest` e animações direcionais.
 - [ ] **`realtime-combat`:** Sistema em tempo real de atributos, velocidade de ataque, conjuração, *cooldowns*, IA básica de inimigos e popups de dano.

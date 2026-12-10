@@ -7,4 +7,5 @@ pub mod rng;
 pub mod world;
 
 #[cfg(test)] #[path = "world_tests.rs"] mod world_tests;
+#[cfg(test)] #[path = "rng_tests.rs"] mod rng_tests;
 

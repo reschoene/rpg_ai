@@ -5,7 +5,7 @@
 pub enum GameEvent {
     /// Jogador se moveu com sucesso para nova posição.
     PlayerMoved { x: i32, y: i32 },
-    
+
     /// Movimento foi bloqueado por obstáculo ou fora dos bounds do mundo.
     MovementBlocked,
 }
