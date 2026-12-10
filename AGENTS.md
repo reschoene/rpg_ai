@@ -18,7 +18,7 @@
 
 ## 2. Context Engineering & File Size Limits (Strict)
 - **Hard Line Limit & Test Separation:**
-  - Every production `.rs` file **MUST stay under 200 lines** and contain **NO inline `#[cfg(test)]` blocks**.
+  - Every production `.rs` file **MUST stay under 200 lines** (including `///` doc comments) and contain **NO inline `#[cfg(test)]` blocks**.
   - Unit tests **MUST live in dedicated sibling files** named `<module>_tests.rs` (max 250 lines), linked at the bottom of `<module>.rs` via:
     `#[cfg(test)] #[path = "<module>_tests.rs"] mod <module>_tests;`
 - **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), split it into cohesive submodules inside its directory (e.g., `src/core/combat/calc.rs`, `src/core/combat/timers.rs`) BEFORE adding new code.
@@ -53,11 +53,11 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
 - `src/lib.rs` exports `pub mod core; pub mod data; pub mod platform;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
 
 ## 4. Idiomatic Rust & Agent Style
+- **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub trait`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
-- **Concise Docstrings:** Add single-line `///` docstrings on `pub` items; avoid verbose multi-paragraph doc comments that inflate line counts.
 - **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
 - **YAGNI & KISS:** Implement strictly what is requested in the current `spec.md`. Favor flat `struct`s, `enum`s, and explicit IDs (`u32` or `String` keys) over generic traits, complex lifetimes, or `Rc<RefCell<>>`.
-- **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` anywhere in `src/core/`, `src/data/`, or `src/platform/` — ignore comments like `// safe overflow guard`. Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
+- **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` anywhere in `src/core/`, `src/data/`, or `src/platform/`. Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
 
 ## 5. Macroquad & Bug Isolation Rules
 - **Local Macroquad Knowledge Base:** Before writing or fixing code in `src/platform/` or `src/main.rs`, read `docs/macroquad/INDEX.md` and the specific topic file (`camera.md`, `camera_follow.md`, `textures.md`, `shapes_ui.md`, `combat_fx.md`, `input_loop.md`, or `audio.md`). Never guess Macroquad APIs or coordinate ranges.

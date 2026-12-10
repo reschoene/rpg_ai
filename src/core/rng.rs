@@ -1,5 +1,3 @@
-// src/core/rng.rs - Gerador de números aleatórios determinístico (ZERO imports de macroquad)
-
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
@@ -42,3 +40,4 @@ impl Default for SeededRng {
         Self::new()
     }
 }
+

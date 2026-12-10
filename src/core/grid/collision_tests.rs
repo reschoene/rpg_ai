@@ -1,5 +1,3 @@
-// src/core/grid/collision_tests.rs - Testes de colisão e movimento do jogador (extraídos de collision.rs)
-
 use crate::core::grid::{collision, world};
 use collision::{Direction, Player};
 use world::GridWorld;
@@ -13,13 +11,13 @@ mod tests {
         let mut player = Player::new(80, 80, Direction::South); // tile (5, 5)
 
         assert!(player.try_move_dir(&world, Direction::North));
-        assert_eq!((player.x, player.y), (80, 64)); // Move para cima na tela: Y diminui
+        assert_eq!((player.x, player.y), (80, 64));
 
         assert!(player.try_move_dir(&world, Direction::East));
         assert_eq!((player.x, player.y), (96, 64));
 
         assert!(player.try_move_dir(&world, Direction::South));
-        assert_eq!((player.x, player.y), (96, 80)); // Move para baixo na tela: Y aumenta
+        assert_eq!((player.x, player.y), (96, 80));
 
         assert!(player.try_move_dir(&world, Direction::West));
         assert_eq!((player.x, player.y), (80, 80));
@@ -56,10 +54,9 @@ mod tests {
         // Remove a parede e tenta novamente
         world.get_tile_mut(5, 4).unwrap().is_wall = false;
         assert!(player.try_move_dir(&world, Direction::North));
-        assert_eq!((player.x, player.y), (80, 64)); // Move para cima na tela: Y diminui
+        assert_eq!((player.x, player.y), (80, 64));
     }
 
-    /// Task 5.1: Testes para cada direção cardinal com cenários livres e bloqueados
     #[test]
     fn test_north_movement_free() {
         let world = GridWorld::new();
@@ -89,18 +86,18 @@ mod tests {
         let mut player = Player::new(80, 80, Direction::North);
 
         assert!(player.try_move_dir(&world, Direction::South));
-        assert_eq!((player.x, player.y), (80, 96)); // Move para baixo na tela: Y aumenta
+        assert_eq!((player.x, player.y), (80, 96));
     }
 
     #[test]
     fn test_south_movement_blocked_by_wall() {
         let mut world = GridWorld::new();
         // Parede em tile (5, 6) ao sul do jogador - player está no tile (5, 5), tentando ir para o tile (5, 6)
-        
+
         let mut player = Player::new(80, 80, Direction::North); // Tile (5, 5) em pixel coords: x=80, y=80
         world.get_tile_mut(5, 6).unwrap().is_wall = true;
         assert!(!player.try_move_dir(&world, Direction::South)); // Falha por parede em tile (5,6) - wall at row 6
-        
+
         // Direção deve ser revertida para South quando o movimento falha (game design)
         assert_eq!(player.direction, Direction::South);
     }
@@ -120,7 +117,7 @@ mod tests {
     fn test_east_movement_blocked_by_wall() {
         let mut world = GridWorld::new();
         // Parede em tile (6, 5) a leste do jogador - player está no tile (4, 5), tentando ir para o tile (5, 5)
-        
+
         let mut player = Player::new(64, 80, Direction::West); // Tile (4, 5) em pixel coords: x=64, y=80
         world.get_tile_mut(5, 5).unwrap().is_wall = true;
         assert!(!player.try_move_dir(&world, Direction::East));
@@ -143,7 +140,7 @@ mod tests {
     fn test_west_movement_blocked_by_wall() {
         let mut world = GridWorld::new();
         // Parede em tile (5, 5) a oeste do jogador - player está no tile (6, 5), tentando ir para o tile (5, 5)
-        
+
         let mut player = Player::new(96, 80, Direction::East); // Tile (6, 5) em pixel coords: x=96, y=80
         world.get_tile_mut(5, 5).unwrap().is_wall = true;
         assert!(!player.try_move_dir(&world, Direction::West));
@@ -152,3 +149,4 @@ mod tests {
     }
 
 }
+
