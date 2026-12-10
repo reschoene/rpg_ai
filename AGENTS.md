@@ -1,9 +1,9 @@
-cat << 'EOF' > AGENTS.md
 # Project Rules: 2D Top-Down Action RPG (Rust + Macroquad)
 
 ## 0. Agent Execution Rules
 - **Stop-on-Success Rule:** Once a command succeeds (`exit code 0`), **DO NOT** run it again "to double-check" or "confirm". Immediately proceed to the next step or answer the user.
 - **Retry Limit on Failure:** If a command fails or times out (`exit code != 0`), you may retry at most **2 times** with a different approach. If it still fails, stop and report the error to the user.
+- **Small Edits & Edit Recovery:** Make one small `edit` call per file turn (never combine distant edits in one call). If `edit` fails with `Could not find oldString`, **NEVER** retry the same `edit` blindly — immediately call `read` on the target lines to verify exact whitespace, or rewrite the whole file using `write` (since production files are < 200 lines).
 
 ## 1. Tech Stack & Invariants
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
@@ -57,9 +57,8 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
 - **Concise Docstrings:** Add single-line `///` docstrings on `pub` items; avoid verbose multi-paragraph doc comments that inflate line counts.
 - **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
 - **YAGNI & KISS:** Implement strictly what is requested in the current `spec.md`. Favor flat `struct`s, `enum`s, and explicit IDs (`u32` or `String` keys) over generic traits, complex lifetimes, or `Rc<RefCell<>>`.
-- **Safe Error Handling:** Never use `.unwrap()` or `.expect()` in runtime/loading paths; propagate `Result` or fallback safely.
+- **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` anywhere in `src/core/`, `src/data/`, or `src/platform/` — ignore comments like `// safe overflow guard`. Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
 
-## 5. Macroquad & Bug Isolation Rules
 ## 5. Macroquad & Bug Isolation Rules
 - **Local Macroquad Knowledge Base:** Before writing or fixing code in `src/platform/` or `src/main.rs`, read `docs/macroquad/INDEX.md` and the specific topic file (`camera.md`, `camera_follow.md`, `textures.md`, `shapes_ui.md`, `combat_fx.md`, `input_loop.md`, or `audio.md`). Never guess Macroquad APIs or coordinate ranges.
 - **Bug Isolation:** If `cargo test` passes in `src/core/`, **DO NOT** touch `src/core/`. Fix the bug strictly in `src/platform/`.
