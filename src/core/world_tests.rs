@@ -33,7 +33,7 @@ mod tests {
     fn test_world_ref_via_grid() {
         let state = WorldState::new();
 
-        let world: &crate::core::grid::world::GridWorld = &state.grid;
+        let world: &crate::core::grid::tile_grid::TileGrid = &state.grid;
 
         assert_eq!(world.bounds.right_tile, 19);
         assert_eq!(world.bounds.bottom_tile, 10);

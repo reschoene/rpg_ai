@@ -1,11 +1,6 @@
 use crate::core::grid::coords;
 
 
-pub const TILE_SIZE: i32 = coords::TILE_SIZE;
-pub const WORLD_WIDTH_TILES: u32 = coords::WORLD_WIDTH_TILES;
-pub const WORLD_HEIGHT_TILES: u32 = coords::WORLD_HEIGHT_TILES;
-
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct WorldBounds {
     pub left_tile: u32,
@@ -18,9 +13,9 @@ impl WorldBounds {
     pub fn new() -> Self {
         WorldBounds {
             left_tile: 0,
-            right_tile: WORLD_WIDTH_TILES - 1,
+            right_tile: coords::WORLD_WIDTH_TILES - 1,
             top_tile: 0,
-            bottom_tile: WORLD_HEIGHT_TILES - 1,
+            bottom_tile: coords::WORLD_HEIGHT_TILES - 1,
         }
     }
 
@@ -29,27 +24,19 @@ impl WorldBounds {
     }
 
     pub fn pixel_dimensions(&self) -> (i32, i32) {
-        let width = WORLD_WIDTH_TILES as u64;
-        let height = WORLD_HEIGHT_TILES as u64;
-        
-        let w = ((width * TILE_SIZE as u64).min(1 << 30)) as i32;
-        let h = ((height * TILE_SIZE as u64).min(1 << 30)) as i32;
+        let w = coords::MAX_WORLD_WIDTH;
+        let h = coords::MAX_WORLD_HEIGHT;
         (w, h)
     }
 
     pub fn pixel_bounds(&self) -> (i32, i32, i32, i32) {
-        let width = WORLD_WIDTH_TILES as u64;
-        let height = WORLD_HEIGHT_TILES as u64;
-        
-        let w = ((width * TILE_SIZE as u64).min(1 << 30)) as i32;
-        let h = ((height * TILE_SIZE as u64).min(1 << 30)) as i32;
+        let w = coords::MAX_WORLD_WIDTH;
+        let h = coords::MAX_WORLD_HEIGHT;
         (0, 0, w, h)
     }
 
     pub fn tile_count(&self) -> usize {
-        let width = WORLD_WIDTH_TILES as u64;
-
-        (width * WORLD_HEIGHT_TILES as u64).min(u32::MAX as u64) as usize
+        coords::WORLD_WIDTH_TILES as usize * coords::WORLD_HEIGHT_TILES as usize
     }
 
 }
@@ -72,22 +59,22 @@ pub struct Tile {
 
 
 #[derive(Debug, Clone)]
-pub struct GridWorld {
+pub struct TileGrid {
     pub tiles: Vec<Tile>,
     pub bounds: WorldBounds,
 }
 
-impl Default for GridWorld {
+impl Default for TileGrid {
     fn default() -> Self {
         Self::new()
     }
 }
 
 /// Cria novo mundo grid com tiles vazios e world bounds fixos para viewport 320x180
-impl GridWorld {
+impl TileGrid {
     pub fn new() -> Self {
-        let width = WORLD_WIDTH_TILES as usize;
-        let height = WORLD_HEIGHT_TILES as usize;
+        let width = coords::WORLD_WIDTH_TILES as usize;
+        let height = coords::WORLD_HEIGHT_TILES as usize;
 
         let mut tiles = Vec::with_capacity(width * height);
 
@@ -97,23 +84,29 @@ impl GridWorld {
             }
         }
 
-        GridWorld {
+        TileGrid {
             tiles,
             bounds: WorldBounds::new(),
         }
     }
 
     pub fn with_layout(layout_fn: impl FnOnce(&mut [Tile])) -> Self {
-        let mut world = GridWorld::new();
+        let mut world = TileGrid::new();
 
         layout_fn(world.tiles.as_mut_slice());
 
         world
     }
 
+    /// Obtém índice linear do tile em (x, y) - usado internamente por get_tile*()
+    fn tile_index(x: usize, y: usize) -> usize {
+        let stride = coords::WORLD_WIDTH_TILES as usize;
+        y * stride + x
+    }
+
     pub fn get_tile(&self, x: u32, y: u32) -> Option<&Tile> {
         if x <= self.bounds.right_tile && y <= self.bounds.bottom_tile {
-            Some(&self.tiles[y as usize * WORLD_WIDTH_TILES as usize + x as usize])
+            Some(&self.tiles[Self::tile_index(x as usize, y as usize)])
         } else {
             None
         }
@@ -121,7 +114,7 @@ impl GridWorld {
 
     pub fn get_tile_mut(&mut self, x: u32, y: u32) -> Option<&mut Tile> {
         if x <= self.bounds.right_tile && y <= self.bounds.bottom_tile {
-            Some(&mut self.tiles[y as usize * WORLD_WIDTH_TILES as usize + x as usize])
+            Some(&mut self.tiles[Self::tile_index(x as usize, y as usize)])
         } else {
             None
         }
@@ -149,5 +142,3 @@ impl GridWorld {
 #[cfg(test)]
 #[path = "world_tests.rs"]
 mod world_tests;
-
-
