@@ -29,27 +29,19 @@ impl WorldBounds {
     }
 
     pub fn pixel_dimensions(&self) -> (i32, i32) {
-        let width = WORLD_WIDTH_TILES as u64;
-        let height = WORLD_HEIGHT_TILES as u64;
-        
-        let w = ((width * TILE_SIZE as u64).min(1 << 30)) as i32;
-        let h = ((height * TILE_SIZE as u64).min(1 << 30)) as i32;
+        let w = WORLD_WIDTH_TILES as i32 * TILE_SIZE;
+        let h = WORLD_HEIGHT_TILES as i32 * TILE_SIZE;
         (w, h)
     }
 
     pub fn pixel_bounds(&self) -> (i32, i32, i32, i32) {
-        let width = WORLD_WIDTH_TILES as u64;
-        let height = WORLD_HEIGHT_TILES as u64;
-        
-        let w = ((width * TILE_SIZE as u64).min(1 << 30)) as i32;
-        let h = ((height * TILE_SIZE as u64).min(1 << 30)) as i32;
+        let w = WORLD_WIDTH_TILES as i32 * TILE_SIZE;
+        let h = WORLD_HEIGHT_TILES as i32 * TILE_SIZE;
         (0, 0, w, h)
     }
 
     pub fn tile_count(&self) -> usize {
-        let width = WORLD_WIDTH_TILES as u64;
-
-        (width * WORLD_HEIGHT_TILES as u64).min(u32::MAX as u64) as usize
+        WORLD_WIDTH_TILES as usize * WORLD_HEIGHT_TILES as usize
     }
 
 }

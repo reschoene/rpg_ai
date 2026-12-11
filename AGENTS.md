@@ -56,7 +56,13 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
 - **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub trait`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
 - **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
-- **YAGNI & KISS:** Implement strictly what is requested in the current `spec.md`. Favor flat `struct`s, `enum`s, and explicit IDs (`u32` or `String` keys) over generic traits, complex lifetimes, or `Rc<RefCell<>>`.
+- **YAGNI & KISS (Concrete Limits):**
+  - Implement only what the current `spec.md` asks for — no speculative bounds, future-proofing, or extra config knobs.
+  - Plain `struct`s, `enum`s, and free functions first; no `trait`, generics, custom lifetimes, builder pattern, or `Rc<RefCell<>>`.
+  - No helper function called only once; inline it until a second call site exists.
+  - No wrapper `struct` or `type` alias around a single primitive (`u32`, `i32`, `f32`) unless `spec.md` names it.
+  - Do not widen integers (`u64`/`i64`) or add caps just to guard constants or small map sizes; use `.saturating_*()` directly.
+
 - **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` anywhere in `src/core/`, `src/data/`, or `src/platform/`. Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
 
 ## 5. Macroquad & Bug Isolation Rules

@@ -15,8 +15,8 @@ pub fn pixel_to_tile(px: i32, py: i32) -> Option<(u32, u32)> {
 
 /// Converte coordenadas de tile para pixel (oposto da conversão acima).
 pub fn tile_to_pixel(tx: u32, ty: u32) -> Option<(i32, i32)> {
-    let px = ((tx as u64 * TILE_SIZE as u64).min(1 << 30)) as i32;
-    let py = ((ty as u64 * TILE_SIZE as u64).min(1 << 30)) as i32;
+    let px = tx as i32 * TILE_SIZE;
+    let py = ty as i32 * TILE_SIZE;
 
     Some((px, py))
 }
