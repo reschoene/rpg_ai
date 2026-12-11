@@ -1,11 +1,10 @@
 use crate::core::{command::Command, event::GameEvent, grid::collision::Player};
 use super::rng::SeededRng;
-use crate::core::grid::world as grid_world; // Import GridWorld and pixel_to_tile
-
+use crate::core::grid::tile_grid as tile_grid;
 
 #[derive(Debug)]
 pub struct WorldState {
-    pub grid: grid_world::GridWorld,
+    pub grid: tile_grid::TileGrid,
     pub player: Player,
     pub rng: SeededRng,
     pub elapsed_time: f32,
@@ -21,7 +20,7 @@ impl Default for WorldState {
 impl WorldState {
     /// Inicializa o mundo com player no tile central mais próximo possível (X=144, Y=80).
     pub fn new() -> Self {
-        let world = grid_world::GridWorld::new();
+        let world = tile_grid::TileGrid::new();
 
         let initial_direction = crate::core::grid::collision::Direction::South;
         let player = Player::new(144, 80, initial_direction);
@@ -36,7 +35,7 @@ impl WorldState {
 
     /// Cria novo estado com seed fixo para testes determinísticos.
     pub fn with_seed(seed: u64) -> Self {
-        let world = grid_world::GridWorld::new();
+        let world = tile_grid::TileGrid::new();
 
         let initial_direction = crate::core::grid::collision::Direction::South;
         let player = Player::new(144, 80, initial_direction);

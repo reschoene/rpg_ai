@@ -1,13 +1,13 @@
-use crate::core::grid::{collision, world};
+use crate::core::grid::{collision, tile_grid};
 use collision::{Direction, Player};
-use world::GridWorld;
+use tile_grid::TileGrid;
 
 mod tests {
     use super::*;
 
     #[test]
     fn test_orthogonal_movement_four_directions() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         let mut player = Player::new(80, 80, Direction::South); // tile (5, 5)
 
         assert!(player.try_move_dir(&world, Direction::North));
@@ -25,7 +25,7 @@ mod tests {
 
     #[test]
     fn test_diagonal_movement_ignored() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         let mut player = Player::new(80, 80, Direction::North);
         assert!(!player.try_move(&world, 16, -16));
         assert_eq!((player.x, player.y), (80, 80));
@@ -33,7 +33,7 @@ mod tests {
 
     #[test]
     fn test_world_bounds_blocking() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         let mut player = Player::new(0, 0, Direction::West); // canto superior esquerdo (0, 0)
 
         assert!(!player.try_move_dir(&world, Direction::West));
@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn test_wall_collision_and_dynamic_removal() {
-        let mut world = GridWorld::new();
+        let mut world = TileGrid::new();
         // Jogador em (5, 5) = pixel (80, 80); parede ao norte em (5, 4)
         world.get_tile_mut(5, 4).unwrap().is_wall = true;
 
@@ -59,7 +59,7 @@ mod tests {
 
     #[test]
     fn test_north_movement_free() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         let mut player = Player::new(80, 80, Direction::South); // tile (5, 5)
 
         assert!(player.try_move_dir(&world, Direction::North));
@@ -68,7 +68,7 @@ mod tests {
 
     #[test]
     fn test_north_movement_blocked_by_wall() {
-        let mut world = GridWorld::new();
+        let mut world = TileGrid::new();
         // Parede em tile (5, 4) ao norte do jogador - player está no tile (5, 5), tentando ir para o tile (5, 4)
         world.get_tile_mut(5, 4).unwrap().is_wall = true;
 
@@ -80,7 +80,7 @@ mod tests {
 
     #[test]
     fn test_south_movement_free() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         // Player at tile (5, 5) with initial direction North; moving South should succeed
         // Tile (5, 5) in pixel coords is x=80, y=80. Moving South adds +16 to Y → ends at (80, 96)
         let mut player = Player::new(80, 80, Direction::North);
@@ -91,7 +91,7 @@ mod tests {
 
     #[test]
     fn test_south_movement_blocked_by_wall() {
-        let mut world = GridWorld::new();
+        let mut world = TileGrid::new();
         // Parede em tile (5, 6) ao sul do jogador - player está no tile (5, 5), tentando ir para o tile (5, 6)
 
         let mut player = Player::new(80, 80, Direction::North); // Tile (5, 5) em pixel coords: x=80, y=80
@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn test_east_movement_free() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         // Player at tile (4, 5) with initial direction West; moving East should succeed
         // Tile (4, 5) in pixel coords is x=64, y=80. Moving East adds +16 to X → ends at (80, 80)
         let mut player = Player::new(64, 80, Direction::West);
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn test_east_movement_blocked_by_wall() {
-        let mut world = GridWorld::new();
+        let mut world = TileGrid::new();
         // Parede em tile (6, 5) a leste do jogador - player está no tile (4, 5), tentando ir para o tile (5, 5)
 
         let mut player = Player::new(64, 80, Direction::West); // Tile (4, 5) em pixel coords: x=64, y=80
@@ -127,7 +127,7 @@ mod tests {
 
     #[test]
     fn test_west_movement_free() {
-        let world = GridWorld::new();
+        let world = TileGrid::new();
         // Player at tile (6, 5) with initial direction East; moving West should succeed
         // Tile (6, 5) in pixel coords is x=96, y=80. Moving West adds -16 to X → ends at (80, 80)
         let mut player = Player::new(96, 80, Direction::East);
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn test_west_movement_blocked_by_wall() {
-        let mut world = GridWorld::new();
+        let mut world = TileGrid::new();
         // Parede em tile (5, 5) a oeste do jogador - player está no tile (6, 5), tentando ir para o tile (5, 5)
 
         let mut player = Player::new(96, 80, Direction::East); // Tile (6, 5) em pixel coords: x=96, y=80

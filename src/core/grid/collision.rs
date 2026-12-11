@@ -1,6 +1,5 @@
-use super::{world, coords}; // Import GridWorld and coordinate conversion functions
-use world::TILE_SIZE; // Re-export TILE_SIZE constant from world module
-
+use super::{tile_grid, coords}; // Import TileGrid and coordinate conversion functions
+use crate::core::grid::coords::TILE_SIZE;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Direction {
@@ -33,12 +32,12 @@ impl Player {
         Self { x, y, direction }
     }
 
-    pub fn try_move_dir(&mut self, world: &world::GridWorld, dir: Direction) -> bool {
+    pub fn try_move_dir(&mut self, world: &tile_grid::TileGrid, dir: Direction) -> bool {
         let (dx, dy) = dir.delta_pixels();
         self.try_move(world, dx, dy)
     }
 
-    pub fn try_move(&mut self, world: &world::GridWorld, dx: i32, dy: i32) -> bool {
+    pub fn try_move(&mut self, world: &tile_grid::TileGrid, dx: i32, dy: i32) -> bool {
         if (dx != 0 && dy != 0) || (dx == 0 && dy == 0) {
             return false;
         }

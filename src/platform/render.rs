@@ -1,10 +1,10 @@
 // src/platform/render.rs - Renderização do mundo (ÚNICA camada com macroquad além main.rs)
 
-use crate::core::{grid::collision::Player, grid::world::GridWorld};
+use crate::core::{grid::collision::Player, grid::tile_grid::TileGrid};
 use crate::platform::camera::create_camera;
 use macroquad::prelude::*;
 
-pub fn draw_world(world: &GridWorld, player: &Player) {
+pub fn draw_world(world: &TileGrid, player: &Player) {
     let cam = create_camera();
 
     set_camera(&cam);
@@ -40,7 +40,7 @@ pub fn draw_world(world: &GridWorld, player: &Player) {
 fn draw_tile_at(
     x: u32, 
     y: u32, 
-    world: &GridWorld, 
+    world: &TileGrid, 
     _cam: &Camera2D, 
     size: f32
 ) {

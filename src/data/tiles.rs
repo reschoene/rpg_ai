@@ -1,4 +1,4 @@
-use crate::core::grid::world::Tile;
+use crate::core::grid::tile_grid::Tile;
 use serde::Deserialize;
 use std::fs;
 
