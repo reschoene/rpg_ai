@@ -8,7 +8,7 @@
 ## 1. Tech Stack & Invariants
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
 - **Stack:** Rust (Edition 2021) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
-- **Pixel Art:** Virtual resolution `320x180`, tile size `16x16` px. Always apply `FilterMode::Nearest` on all textures.
+- **Pixel Art:** Virtual resolution `320x180`, tile size `16x16` px (`20x11` tiles = `320x176` px, leaving `4` px inside the viewport). Always apply `FilterMode::Nearest` on all textures.
 - **Validation:** Run `cargo clippy --all-targets -- -D warnings && cargo test` before marking any task `[x]`. Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
 - **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
   1. **Overall % summary:**
@@ -21,13 +21,13 @@
   - Every production `.rs` file **MUST stay under 200 lines** (including `///` doc comments) and contain **NO inline `#[cfg(test)]` blocks**.
   - Unit tests **MUST live in dedicated sibling files** named `<module>_tests.rs` (max 250 lines), linked at the bottom of `<module>.rs` via:
     `#[cfg(test)] #[path = "<module>_tests.rs"] mod <module>_tests;`
-- **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), split it into cohesive submodules inside its directory (e.g., `src/core/combat/calc.rs`, `src/core/combat/timers.rs`) BEFORE adding new code.
+- **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), keep `<module>.rs` as the parent module with `pub use` re-exports and move cohesive pieces into `<module>/<part>.rs` (do not create a parallel `mod.rs`) BEFORE adding new code.
 - **Data-Driven Design:** Never hardcode item lists, enemy stats, skill definitions, loot tables, or map layouts in `.rs` files. Store them in `assets/data/*.json` and deserialize with `serde`.
 - **Minimal Context Reads:** Only read the specific module file(s) required for the current `tasks.md` item. Never dump entire directories or unrelated modules.
 - **Meaningful Assertions:** Every `#[test]` function MUST contain at least one explicit assertion (`assert!`, `assert_eq!`, `assert_ne!`, or `matches!`) verifying return values or state changes. Tests that only call functions without asserting outcomes are forbidden.
 - **Test Integrity & Anti-Cheating Rule (Strict):**
   - **NEVER** weaken, bypass, or alter game logic/invariants in production code (`src/core/`, `src/data/`) merely to make a failing test pass.
-  - During refactoring or polish changes, existing `*_tests.rs` files are **read-only contracts**: never modify them; preserve public re-exports (`pub use`) in the parent module if splitting internal submodules.
+  - During refactoring or polish changes, assertions in `*_tests.rs` are **read-only contracts**: never weaken or remove them; preserve `pub use` re-exports in the parent module (updating `#[path = ...]` on a module split is allowed).
   - When refactoring signatures in feature changes, preserve all existing assertions and behavioral invariants from old tests; adapt the test setup to the new API rather than diluting assertions.
   - **NEVER** delete existing test cases or replace specific `assert_eq!` checks with loose `assert!(result.is_ok())` checks.
 
@@ -40,7 +40,7 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
   - **Controlled Randomness:** All randomness (crits, hit/evasion, damage variance, loot drops) MUST use a `SeededRng` (`ChaCha8Rng`) stored inside `WorldState`. Never call `rand::thread_rng()` or `macroquad::rand` inside `core/`.
   - **Event-Driven Output:** Never trigger visuals or audio from `core/`. Emit pure `GameEvent` variants (e.g., `DamageDealt`, `SkillCast`, `EntityDefeated`) returned by `tick()`.
 - **`src/data/` (Data & Validation):**
-  - JSON deserialization (`serde_json`) and asset validation. **FORBIDDEN to import `macroquad`**.
+  - Parse `&str` with `serde_json` and validate invariants; read files from disk in `src/main.rs`. **FORBIDDEN to import `macroquad`**.
 - **`src/platform/` (Imperative Shell):**
   - The **ONLY** layer allowed to import `macroquad` (besides `src/main.rs`).
   - Strictly split responsibilities into dedicated submodules:
@@ -53,17 +53,16 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
 - `src/lib.rs` exports `pub mod core; pub mod data; pub mod platform;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
 
 ## 4. Idiomatic Rust & Agent Style
-- **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub trait`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.
+- **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
 - **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
 - **YAGNI & KISS (Concrete Limits):**
   - Implement only what the current `spec.md` asks for — no speculative bounds, future-proofing, or extra config knobs.
   - Plain `struct`s, `enum`s, and free functions first; no `trait`, generics, custom lifetimes, builder pattern, or `Rc<RefCell<>>`.
-  - No helper function called only once; inline it until a second call site exists.
+  - Avoid trivial single-use wrappers; extracting a helper is fine to keep `tick()` readable or stay under 200 lines.
   - No wrapper `struct` or `type` alias around a single primitive (`u32`, `i32`, `f32`) unless `spec.md` names it.
   - Do not widen integers (`u64`/`i64`) or add caps just to guard constants or small map sizes; use `.saturating_*()` directly.
-
-- **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` anywhere in `src/core/`, `src/data/`, or `src/platform/`. Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
+- **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` in production code (`src/core/`, `src/data/`, `src/platform/`, excluding `*_tests.rs`). Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
 
 ## 5. Macroquad & Bug Isolation Rules
 - **Local Macroquad Knowledge Base:** Before writing or fixing code in `src/platform/` or `src/main.rs`, read `docs/macroquad/INDEX.md` and the specific topic file (`camera.md`, `camera_follow.md`, `textures.md`, `shapes_ui.md`, `combat_fx.md`, `input_loop.md`, or `audio.md`). Never guess Macroquad APIs or coordinate ranges.
