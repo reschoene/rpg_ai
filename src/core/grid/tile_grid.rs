@@ -70,7 +70,7 @@ impl Default for TileGrid {
     }
 }
 
-/// Cria novo mundo grid com tiles vazios e world bounds fixos para viewport 320x180
+/// Cria novo mundo grid com tiles vazios e world bounds fixos para viewport 480x270 (30×16 tiles = 480×256 px)
 impl TileGrid {
     pub fn new() -> Self {
         let width = coords::WORLD_WIDTH_TILES as usize;
@@ -125,7 +125,7 @@ impl TileGrid {
     }
 
     pub fn is_within_bounds(&self, px: i32, py: i32) -> bool {
-        (0..320).contains(&px) && (0..176).contains(&py)
+        (0..480).contains(&px) && (0..256).contains(&py)
     }
 
     pub fn pixel_dimensions(&self) -> (i32, i32) {

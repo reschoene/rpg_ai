@@ -8,7 +8,7 @@
 ## 1. Tech Stack & Invariants
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
 - **Stack:** Rust (Edition 2021) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
-- **Pixel Art:** Virtual resolution `320x180`, tile size `16x16` px (`20x11` tiles = `320x176` px, leaving `4` px inside the viewport). Always apply `FilterMode::Nearest` on all textures.
+- **Pixel Art:** Virtual resolution `480x270`, tile size `16x16` px (`30x16` tiles = `480x256` px, leaving `14` px vertical margin). Always apply `FilterMode::Nearest` on all textures.
 - **Validation:** Run `cargo clippy --all-targets -- -D warnings && cargo test` before marking any task `[x]`. Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
 - **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
   1. **Overall % summary:**
@@ -46,7 +46,7 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
   - Strictly split responsibilities into dedicated submodules:
     - `src/platform/input.rs`: Polls `macroquad` keyboard/mouse and translates them into pure `Vec<Command>`. Never mutates `WorldState`.
     - `src/platform/render.rs`: Accepts `&WorldState` (**immutable reference only**) and `&[GameEvent]` to draw sprites, UI bars, and damage popups. Never mutates game state.
-    - `src/platform/camera.rs`: Manages the 2D `320x180` orthographic camera and screen-to-world coordinate conversion.
+    - `src/platform/camera.rs`: Manages the 2D `480x256` orthographic camera and screen-to-world coordinate conversion.
 - **`src/main.rs` (Entrypoint):**
   - Thin loop (~40 lines) orchestrating: `let cmds = platform::input::poll(); let events = world.tick(dt, &cmds); platform::render::draw(&world, &events, &assets);`.
 - **No Engine Mocks:** Never create wrapper traits or monkey-patches to mock `macroquad` or `platform::*` functions.

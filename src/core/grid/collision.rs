@@ -1,4 +1,4 @@
-use super::{tile_grid, coords}; // Import TileGrid and coordinate conversion functions
+use super::{tile_grid, coords};
 use crate::core::grid::coords::TILE_SIZE;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

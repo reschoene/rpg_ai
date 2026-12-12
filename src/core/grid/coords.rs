@@ -1,9 +1,7 @@
-// src/core/grid/coords.rs - Funções púras de conversão entre coordenadas pixel e tile
-
-/// Constantes do sistema de grid - viewport virtual 320x180 com tiles 16x16px
+//! Funções púras de conversão entre coordenadas pixel e tile
 pub const TILE_SIZE: i32 = 16;
-pub const WORLD_WIDTH_TILES: u32 = 20;
-pub const WORLD_HEIGHT_TILES: u32 = 11;
+pub const WORLD_WIDTH_TILES: u32 = 30;
+pub const WORLD_HEIGHT_TILES: u32 = 16;
 
 /// Dimensões máximas em pixels (evita duplicação de cálculo)
 pub const MAX_WORLD_WIDTH: i32 = TILE_SIZE * WORLD_WIDTH_TILES as i32;

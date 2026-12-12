@@ -4,11 +4,11 @@ mod tests {
     use tile_grid::Tile; // Import Tile type for layout function closure
 
     #[test]
-    fn test_grid_dimensions_20x11() {
+    fn test_grid_dimensions_30x16() {
         let world = tile_grid::TileGrid::new();
 
-        assert_eq!(world.bounds.right_tile, 19);
-        assert_eq!(world.bounds.bottom_tile, 10);
+        assert_eq!(world.bounds.right_tile, 29);
+        assert_eq!(world.bounds.bottom_tile, 15);
 
         let width = WORLD_WIDTH_TILES as usize;
         let height = WORLD_HEIGHT_TILES as usize;
@@ -17,7 +17,7 @@ mod tests {
     }
 
     #[test]
-    fn test_world_bounds_320x176() {
+    fn test_world_bounds_480x256() {
         let world = tile_grid::TileGrid::new();
 
         let pixel_dims = world.pixel_dimensions();

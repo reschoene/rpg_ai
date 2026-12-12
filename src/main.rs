@@ -1,5 +1,5 @@
 use macroquad::prelude::*;
-use rpg_ai::{platform, core}; // Import WorldState from crate root
+use rpg_ai::{platform, core};
 
 fn window_conf() -> Conf {
     Conf {

@@ -28,7 +28,7 @@ O projeto adota o padrão **Functional Core, Imperative Shell** (também conheci
 ## 🛠️ Stack & Ferramentas
 
 * **Linguagem:** Rust (Edition 2021)
-* **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (resolução virtual `320x180`, grid/tiles `16x16` px, `20x11` tiles = `320x176` px com `4` px de sobra no viewport, escala inteira `960x540`)
+* **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (resolução virtual `480x270`, grid/tiles `16x16` px, `30x16` tiles = `480x256` px com `14` px de margem vertical no viewport, escala inteira `960x540`)
 * **Serialização & RNG:** `serde`, `serde_json`, `rand` e `rand_chacha`
 * **Qualidade, Linter & Cobertura:** `cargo clippy --all-targets -- -D warnings`, `cargo test` e `cargo-llvm-cov` (meta >= 90% em `core/` e `data/`)
 * **Workflow SDD:** [OpenSpec](https://openspec.dev) (`proposal` → `specs` → `design` → `tasks` → `archive`)
@@ -50,7 +50,7 @@ rpg_v0/
 │   └── sprites/               # Spritesheets pixel art 2D top-down (16x16 px)
 └── src/
     ├── lib.rs                 # Exportação pública dos módulos para testes e binário
-    ├── main.rs                # Game loop (960x540 -> 320x180): poll -> world.tick -> draw
+    ├── main.rs                # Game loop (960x540 -> 480x270): poll -> world.tick -> draw
     ├── core/                  # FUNCTIONAL CORE — Simulação pura (ZERO imports de macroquad)
     │   ├── world.rs           # Estado raiz (WorldState) e avanço de tempo tick(dt, commands)
     │   ├── command.rs         # Intenções puras do jogador (Move, BasicAttack, UseSkill)
@@ -60,7 +60,7 @@ rpg_v0/
     │   └── combat/            # (planejado) Atributos, timers de ASPD/cast/cooldown e fórmulas de dano
     ├── data/                  # Parse de &str, validação JSON via serde e *_tests.rs (disco em main.rs)
     └── platform/              # IMPERATIVE SHELL — Única camada que importa macroquad
-        ├── camera.rs          # Câmera 2D ortogonal (320x180) e follow clamped
+        ├── camera.rs          # Câmera 2D ortogonal (480x270) e follow clamped
         ├── input.rs           # Captura de teclado/mouse convertida em Vec<Command>
         └── render.rs          # Desenho pixel art (lê &WorldState imutável + &[GameEvent])
 ```
@@ -103,7 +103,7 @@ cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" 
 
 ## 📋 Roadmap (SDD / OpenSpec)
 
-- [x] **`grid-movement`:** World grid base (`20x11` tiles de `16x16` px = `320x176` px dentro do viewport `320x180`), movimentação ortogonal do jogador, colisão com limites/paredes e renderização placeholder.
+- [x] **`grid-movement`:** World grid base (`30x16` tiles de `16x16` px = `480x256` px dentro do viewport `480x270`, com margem vertical), movimentação ortogonal do jogador, colisão com limites/paredes e renderização placeholder.
 - [x] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
 - [x] **`realtime-shell-refactor`:** Adoção explícita de *Functional Core, Imperative Shell* (`src/platform/input.rs` + `render.rs`), introdução de `Command`, `GameEvent`, `SeededRng` e `world.tick(dt, commands)`.
 - [x] **`code-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
