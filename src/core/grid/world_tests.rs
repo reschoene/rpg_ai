@@ -1,11 +1,11 @@
 mod tests {
-    use crate::core::grid::{coords, tile_grid}; // Import TileGrid and coordinate conversion functions
-    use coords::{TILE_SIZE, WORLD_HEIGHT_TILES, WORLD_WIDTH_TILES}; // Re-export constants
-    use tile_grid::Tile; // Import Tile type for layout function closure
+    use crate::core::grid::{coords, tile_grid};
+    use coords::{TILE_SIZE, WORLD_HEIGHT_TILES, WORLD_WIDTH_TILES};
+    use tile_grid::Tile;
 
     #[test]
     fn test_grid_dimensions_30x16() {
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         assert_eq!(world.bounds.right_tile, 29);
         assert_eq!(world.bounds.bottom_tile, 15);
@@ -18,7 +18,7 @@ mod tests {
 
     #[test]
     fn test_world_bounds_480x256() {
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         let pixel_dims = world.pixel_dimensions();
         assert_eq!(pixel_dims.0, coords::MAX_WORLD_WIDTH);
@@ -31,8 +31,8 @@ mod tests {
 
     #[test]
     fn test_determinism_on_reinitialization() {
-        let world1 = tile_grid::TileGrid::new();
-        let world2 = tile_grid::TileGrid::new();
+        let world1 = tile_grid::TileGrid::default();
+        let world2 = tile_grid::TileGrid::default();
 
         assert_eq!(world1.tiles.len(), world2.tiles.len());
         for (i, t1) in world1.tiles.iter().enumerate() {
@@ -79,7 +79,7 @@ mod tests {
 
     #[test]
     fn test_is_within_bounds() {
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         assert!(world.is_within_bounds(0, 0));
         assert!(world.is_within_bounds(TILE_SIZE - 1, TILE_SIZE - 1));
@@ -97,7 +97,7 @@ mod tests {
     #[test]
     fn test_movement_from_corner_positions() {
         
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         assert!(world.is_within_bounds(8, 0));
         assert!(world.is_within_bounds(8, 8));
@@ -114,7 +114,7 @@ mod tests {
 
     #[test]
     fn test_worldbounds_tile_count() {
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         assert_eq!(world.bounds.tile_count(), WORLD_WIDTH_TILES as usize * WORLD_HEIGHT_TILES as usize);
     }
@@ -131,7 +131,7 @@ mod tests {
 
     #[test]
     fn test_gridworld_with_layout() {
-        let _world = tile_grid::TileGrid::new();
+        let _world = tile_grid::TileGrid::default();
 
         let wall_fn = |tiles: &mut [Tile]| {
             if let Some(tile) = tiles.get_mut((5 * WORLD_WIDTH_TILES + 5) as usize) {
@@ -154,7 +154,7 @@ mod tests {
 
     #[test]
     fn test_get_tile_mut() {
-        let mut world = tile_grid::TileGrid::new();
+        let mut world = tile_grid::TileGrid::default();
 
         if let Some(tile) = world.get_tile_mut(0, 0) {
             tile.is_wall = true;

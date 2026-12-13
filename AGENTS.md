@@ -9,7 +9,19 @@
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
 - **Stack:** Rust (Edition 2021) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
 - **Pixel Art:** Virtual resolution `480x270`, tile size `16x16` px (`30x16` tiles = `480x256` px, leaving `14` px vertical margin). Always apply `FilterMode::Nearest` on all textures.
-- **Validation:** Run `cargo clippy --all-targets -- -D warnings && cargo test` before marking any task `[x]`. Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
+- **Validation:** Before marking any task `[x]`, run both checks verbatim (both must exit `0`):
+  1. **Comment audit** (fails if any `//` non-doc comment or `/*` block comment exists in `src/`):
+     `! grep -rnE --include='*.rs' '((^|[^/])//([^/!]|$)|/\*)' src/`
+  2. **Lint & tests:**
+     `cargo clippy --all-targets -- -D warnings && cargo test`
+  Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
+- **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. For coverage, do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
+  1. **Overall % summary:**
+     `cargo llvm-cov -q --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --summary-only`
+  2. **Line-by-line inspection** (outputs all production files; lines prefixed with `0|` are uncovered):
+     `cargo llvm-cov -q --lib --text --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)"`
+
+
 - **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
   1. **Overall % summary:**
      `cargo llvm-cov -q --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --summary-only`

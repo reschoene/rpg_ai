@@ -1,6 +1,7 @@
 #[cfg(test)]
 mod tests {
     use crate::core::{command::Command, world::WorldState};
+    use crate::core::event::GameEvent;
 
     #[test]
     fn test_world_state_new() {
@@ -157,6 +158,17 @@ mod tests {
 
         assert_eq!(final_pos_a_x, world_b.player.x);
         assert_eq!(final_pos_a_y, world_b.player.y);
+    }
+
+    #[test]
+    fn test_tick_movement_blocked_by_wall() {
+        let map_json = r#"{"width":5,"height":3,"spawn":{"x":2,"y":1},"grid":[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0]}"#;
+        let mut state = WorldState::with_map(map_json).unwrap();
+
+        let events = state.tick(0.016, &[Command::MoveNorth]);
+
+        assert_eq!(events.len(), 1);
+        matches!(events[0], GameEvent::MovementBlocked);
     }
 
 }
