@@ -16,11 +16,10 @@ impl Default for WorldState {
     }
 }
 
-/// Cria novo estado do jogo com mundo vazio e jogador no centro.
 impl WorldState {
     /// Inicializa o mundo com player no tile central mais próximo possível (X=144, Y=80).
     pub fn new() -> Self {
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         let initial_direction = crate::core::grid::collision::Direction::South;
         let player = Player::new(144, 80, initial_direction);
@@ -35,7 +34,7 @@ impl WorldState {
 
     /// Cria novo estado com seed fixo para testes determinísticos.
     pub fn with_seed(seed: u64) -> Self {
-        let world = tile_grid::TileGrid::new();
+        let world = tile_grid::TileGrid::default();
 
         let initial_direction = crate::core::grid::collision::Direction::South;
         let player = Player::new(144, 80, initial_direction);
@@ -47,9 +46,35 @@ impl WorldState {
             elapsed_time: 0.0,
         }
     }
+
+    pub fn with_map(raw_map_json: &str) -> Result<Self, String> {
+        use crate::data::map;
+
+        let map_data = map::parse_map(raw_map_json)?;
+
+        let mut world = tile_grid::TileGrid::new(map_data.width, map_data.height);
+
+        for (i, &tile_id_u8) in map_data.grid.iter().enumerate() {
+            let x = i % map_data.width as usize;
+            let y = i / map_data.width as usize;
+            world.tiles[x + y * map_data.width as usize] = tile_grid::Tile::new(tile_id_u8 as u32);
+        }
+
+        let spawn_x_pixels = (map_data.spawn.x as i32) * crate::core::grid::coords::TILE_SIZE;
+        let spawn_y_pixels = (map_data.spawn.y as i32) * crate::core::grid::coords::TILE_SIZE;
+
+        let initial_direction = crate::core::grid::collision::Direction::South;
+        let player = Player::new(spawn_x_pixels, spawn_y_pixels, initial_direction);
+
+        Ok(WorldState {
+            grid: world,
+            player,
+            rng: SeededRng::default(),
+            elapsed_time: 0.0,
+        })
+    }
 }
 
-/// Processa comandos de movimento por frame e atualiza posição do jogador.
 impl WorldState {
     /// Simula um tick da simulação em tempo real. Atualiza `elapsed_time`, processa comandos via try_move(), e emite eventos (`PlayerMoved` ou `MovementBlocked`).
     pub fn tick(&mut self, dt: f32, commands: &[Command]) -> Vec<GameEvent> {
@@ -96,4 +121,3 @@ impl WorldState {
         events
     }
 }
-

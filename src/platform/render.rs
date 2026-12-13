@@ -1,5 +1,3 @@
-// src/platform/render.rs - Renderização do mundo (ÚNICA camada com macroquad além main.rs)
-
 use crate::core::{grid::collision::Player, grid::tile_grid::TileGrid};
 use crate::platform::camera::create_camera;
 use macroquad::prelude::*;
@@ -11,28 +9,22 @@ pub fn draw_world(world: &TileGrid, player: &Player) {
 
     clear_background(Color::from_rgba(24, 28, 36, 255));
 
-    let size = 16.0;
-
-    for y in 0..=world.bounds.bottom_tile {
-        for x in 0..=world.bounds.right_tile {
-            draw_tile_at(x, y, world, &cam, size);
+    for y in 0..world.height_tiles {
+        for x in 0..world.width_tiles {
+            draw_tile_at(x as u32, y as u32, world, &cam);
         }
     }
 
+    let size = 16.0;
     draw_rectangle(
-        player.x as f32,
-        player.y as f32,
+        player.x as f32 + size / 2.0 - size / 2.0,
+        player.y as f32 + size / 2.0 - size / 2.0,
         size,
         size,
-        Color::from_rgba(255, 0, 0, 255),
+        Color::from_rgba(255, 80, 80, 255),
     );
 
     set_default_camera();
-
-    draw_text(format!("Player at ({}, {})", player.x, player.y), 
-               10.0, 20.0,
-               20.0,
-               Color::from_rgba(255, 255, 255, 255));
 
 }
 
@@ -41,16 +33,23 @@ fn draw_tile_at(
     x: u32, 
     y: u32, 
     world: &TileGrid, 
-    _cam: &Camera2D, 
-    size: f32
+    _cam: &Camera2D,
 ) {
-    let color = if world.is_solid_at(x, y) {
+    let tile = match world.get_tile(x, y) {
+        Some(t) => t,
+        None => return,
+    };
+
+    let color = if tile.is_wall {
         Color::from_rgba(70, 75, 90, 255)
     } else {
         Color::from_rgba(210, 195, 165, 255)
     };
 
-    draw_rectangle(x as f32 * size, y as f32 * size, size, size, color);
+    draw_rectangle(x as f32 * crate::core::grid::coords::TILE_SIZE as f32, 
+                   y as f32 * crate::core::grid::coords::TILE_SIZE as f32, 
+                   crate::core::grid::coords::TILE_SIZE as f32,
+                   crate::core::grid::coords::TILE_SIZE as f32, color);
 }
 
 
@@ -74,4 +73,3 @@ pub fn draw_ui(player: &Player) {
 
     draw_rectangle(-40.0, -60.0, 80.0, 10.0, health_color);
 }
-

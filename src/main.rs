@@ -1,5 +1,5 @@
 use macroquad::prelude::*;
-use rpg_ai::{platform, core}; // Import WorldState from crate root
+use rpg_ai::{platform, core};
 
 fn window_conf() -> Conf {
     Conf {
@@ -13,16 +13,24 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let mut world = core::world::WorldState::new();
+    let map_json = std::fs::read_to_string("assets/data/map.json")
+        .expect("Failed to read assets/data/map.json");
 
-    loop {
-        let commands = platform::input::poll_commands();
+    match core::world::WorldState::with_map(&map_json) {
+        Ok(mut world) => {
+            loop {
+                let commands = platform::input::poll_commands();
 
-        world.tick(get_frame_time(), &commands);
+                world.tick(get_frame_time(), &commands);
 
-        platform::render::draw_world(&world.grid, &world.player);
+                platform::render::draw_world(&world.grid, &world.player);
 
-        next_frame().await;
+                next_frame().await;
+            }
+        },
+        Err(e) => {
+            println!("Failed to load map: {}", e);
+            std::process::exit(1);
+        }
     }
 }
-
