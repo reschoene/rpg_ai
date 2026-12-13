@@ -107,7 +107,7 @@ cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" 
 - [x] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
 - [x] **`realtime-shell-refactor`:** Adoção explícita de *Functional Core, Imperative Shell* (`src/platform/input.rs` + `render.rs`), introdução de `Command`, `GameEvent`, `SeededRng` e `world.tick(dt, commands)`.
 - [x] **`code-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
-- [ ] **`map-loader`:** Carregamento de mapas e layouts de fases 2D top-down a partir de `assets/data/*.json`.
+- [x] **`map-loader`:** Carregamento de mapas e layouts de fases 2D top-down a partir de `assets/data/*.json`.
 - [ ] **`pixel-sprites`:** Substituição dos placeholders por spritesheets `16x16` com `FilterMode::Nearest` e animações direcionais.
 - [ ] **`realtime-combat`:** Sistema em tempo real de atributos, velocidade de ataque, conjuração, *cooldowns*, IA básica de inimigos e popups de dano.
 - [ ] **`inventory-dialogue`:** Inventário, *drops* aleatórios baseados em dados e interação com NPCs.

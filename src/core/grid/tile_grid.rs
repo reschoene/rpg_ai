@@ -115,14 +115,15 @@ impl TileGrid {
     }
 
     /// Obtém índice linear do tile em (x, y) - usado internamente por get_tile*()
-    fn tile_index(x: usize, y: usize) -> usize {
-        let stride = coords::WORLD_WIDTH_TILES as usize;
+    fn tile_index(&self, x: usize, y: usize) -> usize {
+        let stride = self.width_tiles;
         y * stride + x
     }
 
     pub fn get_tile(&self, x: u32, y: u32) -> Option<&Tile> {
         if self.bounds.contains(x, y) {
-            Some(&self.tiles[Self::tile_index(x as usize, y as usize)])
+            let idx = (y as usize) * self.width_tiles + (x as usize);
+            Some(&self.tiles[idx])
         } else {
             None
         }
@@ -130,7 +131,8 @@ impl TileGrid {
 
     pub fn get_tile_mut(&mut self, x: u32, y: u32) -> Option<&mut Tile> {
         if self.bounds.contains(x, y) {
-            Some(&mut self.tiles[Self::tile_index(x as usize, y as usize)])
+            let idx = (y as usize) * self.width_tiles + (x as usize);
+            Some(&mut self.tiles[idx])
         } else {
             None
         }
@@ -141,7 +143,9 @@ impl TileGrid {
     }
 
     pub fn is_within_bounds(&self, px: i32, py: i32) -> bool {
-        (0..480).contains(&px) && (0..256).contains(&py)
+        let right_px = self.width_tiles as i32 * coords::TILE_SIZE;
+        let bottom_px = self.height_tiles as i32 * coords::TILE_SIZE;
+        (0..right_px).contains(&px) && (0..bottom_px).contains(&py)
     }
 
     pub fn pixel_dimensions(&self) -> (i32, i32) {
