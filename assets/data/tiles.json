@@ -3,13 +3,13 @@
     "floor": {
       "id": 1,
       "is_wall": false,
-      "sprite_index": null,
+      "sprite_index": 0,
       "color": "#D4C5A9"
     },
     "wall": {
       "id": 2,
       "is_wall": true,
-      "sprite_index": null,
+      "sprite_index": 1,
       "color": "#6B705E"
     },
     "empty": {

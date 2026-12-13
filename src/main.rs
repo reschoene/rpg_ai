@@ -16,6 +16,9 @@ async fn main() {
     let map_json = std::fs::read_to_string("assets/data/map.json")
         .expect("Failed to read assets/data/map.json");
 
+    // Load sprites asynchronously before the game loop
+    let sprites = platform::sprites::SpriteAtlas::load().await;
+
     match core::world::WorldState::with_map(&map_json) {
         Ok(mut world) => {
             loop {
@@ -23,7 +26,7 @@ async fn main() {
 
                 world.tick(get_frame_time(), &commands);
 
-                platform::render::draw_world(&world.grid, &world.player);
+                platform::render::draw(&world.grid, &world.player, &sprites);
 
                 next_frame().await;
             }

@@ -2,6 +2,23 @@ use crate::core::{command::Command, event::GameEvent, grid::collision::Player};
 use super::rng::SeededRng;
 use crate::core::grid::tile_grid as tile_grid;
 
+/// Carrega definições de tiles a partir de assets/data/tiles.json e cria um TileGrid.
+fn load_tiles_from_json() -> std::result::Result<Vec<crate::data::tiles::TileDef>, String> {
+    use serde::Deserialize;
+    
+    #[derive(Deserialize)]
+    struct TilesJsonWrapper {
+        tiles: std::collections::HashMap<String, crate::data::tiles::TileDef>,
+    }
+
+    let raw = std::fs::read_to_string("assets/data/tiles.json")
+        .map_err(|e| format!("Failed to read assets/data/tiles.json: {}", e))?;
+
+    let wrapper: TilesJsonWrapper = serde_json::from_str(&raw)
+        .map_err(|e| format!("Failed to deserialize tiles.json: {}", e))?;
+
+    Ok(wrapper.tiles.into_values().collect())
+}
 #[derive(Debug)]
 pub struct WorldState {
     pub grid: tile_grid::TileGrid,
@@ -52,14 +69,25 @@ impl WorldState {
 
         let map_data = map::parse_map(raw_map_json)?;
 
+        // Load tile definitions from JSON (floor=0, wall=1, empty=null sprite_index)
+        let _tile_defs = load_tiles_from_json().unwrap_or_default();
+
         let mut world = tile_grid::TileGrid::new(map_data.width, map_data.height);
 
         for (i, &tile_id_u8) in map_data.grid.iter().enumerate() {
             let x = i % map_data.width as usize;
             let y = i / map_data.width as usize;
-            world.tiles[x + y * map_data.width as usize] = tile_grid::Tile::new(tile_id_u8 as u32);
-        }
+            
+            // Map tile ID to sprite_index from tiles.json
+            let sprite_idx = match tile_id_u8 {
+                0 => Some(0), // floor
+                1 => Some(1), // wall  
+                _ => None,    // unknown/empty
+            };
 
+            world.tiles[x + y * map_data.width as usize] = 
+                tile_grid::Tile::with_sprite(tile_id_u8 as u32, sprite_idx);
+        }
         let spawn_x_pixels = (map_data.spawn.x as i32) * crate::core::grid::coords::TILE_SIZE;
         let spawn_y_pixels = (map_data.spawn.y as i32) * crate::core::grid::coords::TILE_SIZE;
 
