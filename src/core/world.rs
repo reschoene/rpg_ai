@@ -69,7 +69,6 @@ impl WorldState {
 
         let map_data = map::parse_map(raw_map_json)?;
 
-        // Load tile definitions from JSON (floor=0, wall=1, empty=null sprite_index)
         let _tile_defs = load_tiles_from_json().unwrap_or_default();
 
         let mut world = tile_grid::TileGrid::new(map_data.width, map_data.height);
@@ -78,11 +77,10 @@ impl WorldState {
             let x = i % map_data.width as usize;
             let y = i / map_data.width as usize;
             
-            // Map tile ID to sprite_index from tiles.json
             let sprite_idx = match tile_id_u8 {
-                0 => Some(0), // floor
-                1 => Some(1), // wall  
-                _ => None,    // unknown/empty
+                0 => Some(0),
+                1 => Some(1),
+                _ => None,
             };
 
             world.tiles[x + y * map_data.width as usize] = 
@@ -119,7 +117,6 @@ impl WorldState {
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },
-
                 Command::MoveSouth => {
                     if !self.player.try_move(&self.grid, 0, 16) {
                         events.push(GameEvent::MovementBlocked);
@@ -127,7 +124,6 @@ impl WorldState {
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },
-
                 Command::MoveWest => {
                     if !self.player.try_move(&self.grid, -16, 0) {
                         events.push(GameEvent::MovementBlocked);
@@ -135,7 +131,6 @@ impl WorldState {
                         events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
                     }
                 },
-
                 Command::MoveEast => {
                     if !self.player.try_move(&self.grid, 16, 0) {
                         events.push(GameEvent::MovementBlocked);

@@ -30,7 +30,9 @@ Diretrizes de geração no **PixelLab** e especificações de spritesheet para i
 ## 3. Organização do Spritesheet (`assets/sprites/player.png`)
 Grade uniforme de **4 colunas × 4 linhas** (`96×96` pixels, células de `24×24`):
 
-* **Linha 0 (`Down`):** `[Parado, Passo Esq, Parado, Passo Dir]`
-* **Linha 1 (`Up`):** `[Parado, Passo Esq, Parado, Passo Dir]`
-* **Linha 2 (`Right`):** `[Parado, Passo Esq, Parado, Passo Dir]`
-* **Linha 3 (`Left`):** `[Parado, Passo Esq, Parado, Passo Dir]` *(espelhado da Linha 2)*
+* **Linha 0 (North):** `[Parado, Passo Esq, Parado, Passo Dir]` *(frente para a câmera)*
+* **Linha 1 (South):** `[Parado, Passo Esq, Parado, Passo Dir]` *(caminhando em direção à câmera)*
+* **Linha 2 (West):** `[Parado, Passo Esq, Parado, Passo Dir]` *(frente para a esquerda)*
+* **Linha 3 (East):** `[Parado, Passo Esq, Parado, Passo Dir]` *(frente para a direita)*
+
+**Nota:** No Macroquad, o enum `Direction` mapeia diretamente: `North=0`, `South=1`, `West=2`, `East=3`. A animação cicla entre colunas `[idle, step1, idle, step2]` quando o player está se movendo.

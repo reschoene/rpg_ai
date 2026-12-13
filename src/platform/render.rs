@@ -1,6 +1,6 @@
 use crate::core::{grid::collision::Player, grid::tile_grid::TileGrid};
 use crate::platform::camera::create_camera;
-use crate::platform::sprites::SpriteAtlas;
+use crate::platform::sprites::{SpriteAtlas, AnimState};
 use macroquad::prelude::*;
 
 pub fn draw_world(world: &TileGrid, player: &Player, sprites: &SpriteAtlas) {
@@ -16,7 +16,13 @@ pub fn draw_world(world: &TileGrid, player: &Player, sprites: &SpriteAtlas) {
         }
     }
 
-    sprites.draw_player(player);
+    let mut anim_state = AnimState::new();
+    
+    if sprites.player.is_some() {
+        anim_state.update(Some((player.x as f32, player.y as f32)), 0.016);
+    }
+
+    sprites.draw_player(player, anim_state);
 
     set_default_camera();
 }
@@ -34,7 +40,6 @@ fn draw_tile_at(
         None => return,
     };
 
-    // Get fallback color based on is_wall flag
     let (sprite_index, fallback_color) = if tile.is_wall {
         (tile.sprite_index.map(|i| i as usize), Color::from_rgba(70, 75, 90, 255))
     } else {
@@ -71,10 +76,5 @@ pub fn draw_ui(player: &Player) {
 
 pub fn draw(world: &TileGrid, player: &Player, sprites: &SpriteAtlas) {
     draw_world(world, player, sprites);
-    
-    // Draw damage popups if any (would need GameEvent parameter in real impl)
-    // draw_damage_popup(...);
-    
-    // Draw UI
     draw_ui(player);
 }

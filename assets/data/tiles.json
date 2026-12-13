@@ -18,5 +18,13 @@
       "sprite_index": null,
       "color": "#2C3E50"
     }
-  }
+  },
+  "base_tiles": [
+    {"id": 0, "name": "grama_lisa", "wall": false},
+    {"id": 1, "name": "grama_flores", "wall": false},
+    {"id": 2, "name": "estrada_terra", "wall": false},
+    {"id": 3, "name": "transicao_terra_grama", "wall": false},
+    {"id": 4, "name": "rocha_solido", "wall": true},
+    {"id": 5, "name": "pedra_placa", "wall": true}
+  ]
 }
