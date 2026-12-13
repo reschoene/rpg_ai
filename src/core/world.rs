@@ -52,7 +52,13 @@ impl WorldState {
 
         let map_data = map::parse_map(raw_map_json)?;
 
-        let world = tile_grid::TileGrid::new(map_data.width, map_data.height);
+        let mut world = tile_grid::TileGrid::new(map_data.width, map_data.height);
+
+        for (i, &tile_id_u8) in map_data.grid.iter().enumerate() {
+            let x = i % map_data.width as usize;
+            let y = i / map_data.width as usize;
+            world.tiles[x + y * map_data.width as usize] = tile_grid::Tile::new(tile_id_u8 as u32);
+        }
 
         let spawn_x_pixels = (map_data.spawn.x as i32) * crate::core::grid::coords::TILE_SIZE;
         let spawn_y_pixels = (map_data.spawn.y as i32) * crate::core::grid::coords::TILE_SIZE;

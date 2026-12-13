@@ -20,6 +20,12 @@ fn invalid_json() {
 }
 
 #[test]
+fn deserialize_json_error() {
+    let json = r#"not valid json"#;
+    assert!(parse_map(json).is_err());
+}
+
+#[test]
 fn zero_dimensions() {
     let json = r#"{"width":0,"height":5,"spawn":{"x":0,"y":2},"grid":[]}"#;
     assert!(parse_map(json).is_err());
