@@ -1,22 +1,11 @@
-{
-  "tiles": {
-    "floor": {
-      "id": 1,
-      "is_wall": false,
-      "sprite_index": null,
-      "color": "#D4C5A9"
-    },
-    "wall": {
-      "id": 2,
-      "is_wall": true,
-      "sprite_index": null,
-      "color": "#6B705E"
-    },
-    "empty": {
-      "id": 3,
-      "is_wall": false,
-      "sprite_index": null,
-      "color": "#2C3E50"
-    }
-  }
-}
+[
+  { "kind": "grass", "is_wall": false, "sprite_index": 0 },
+  { "kind": "dirt_road", "is_wall": false, "sprite_index": 8 },
+  { "kind": "mountain_wall", "is_wall": true, "sprite_index": 16 },
+  { "kind": "cliff_top", "is_wall": true, "sprite_index": 18 },
+  { "kind": "water", "is_wall": true, "sprite_index": 24 },
+  { "kind": "rock_medium", "is_wall": true, "sprite_index": 38 },
+  { "kind": "grass_flowers", "is_wall": false, "sprite_index": 2 },
+  { "kind": "bush", "is_wall": true, "sprite_index": 40 },
+  { "kind": "wood_bridge", "is_wall": false, "sprite_index": 30 }
+]

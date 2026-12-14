@@ -1,26 +1,42 @@
+use crate::core::grid::collision::Player;
 use macroquad::prelude::*;
 
-const VIEWPORT_WIDTH: f32 = 480.0;
-const VIEWPORT_HEIGHT: f32 = 270.0;
-const TILE_SIZE: f32 = 16.0;
+const RENDER_SCALE: f32 = 2.0;
 
-/// Cria a câmera ortogonal fixa para o viewport virtual 480x270.
+/// Câmera estática padrão (visão geral em escala 32x32).
 pub fn create_camera() -> Camera2D {
+    let view_w = 480.0 * RENDER_SCALE;
+    let view_h = 272.0 * RENDER_SCALE;
+
     Camera2D {
-        target: vec2(VIEWPORT_WIDTH / 2.0, VIEWPORT_HEIGHT / 2.0),
-        zoom: vec2(2.0 / VIEWPORT_WIDTH, 2.0 / VIEWPORT_HEIGHT),
+        target: vec2(view_w / 2.0, view_h / 2.0),
+        zoom: vec2(2.0 / view_w, 2.0 / view_h),
         ..Default::default()
     }
 }
 
-/// Converte coordenadas de pixel na tela para coordenadas de tile no grid.
-pub fn screen_to_tile(screen_x: f32, screen_y: f32) -> Option<(u32, u32)> {
-    let world = create_camera().screen_to_world(vec2(screen_x, screen_y));
-    if world.x < 0.0 || world.y < 0.0 {
-        return None;
+/// Câmera aproximada (640x360, equivalente ao zoom da Opção 1 em tiles 32x32)
+/// que segue o jogador com snap de pixel e limites nas bordas do mapa.
+pub fn create_following_camera(player: &Player, map_width_px: f32, map_height_px: f32) -> Camera2D {
+    let view_w = 640.0;
+    let view_h = 360.0;
+
+    let half_w = view_w / 2.0;
+    let half_h = view_h / 2.0;
+
+    let scaled_map_w = map_width_px * RENDER_SCALE;
+    let scaled_map_h = map_height_px * RENDER_SCALE;
+
+    let target_x = (player.x as f32 * RENDER_SCALE + 16.0)
+        .clamp(half_w, (scaled_map_w - half_w).max(half_w))
+        .round();
+    let target_y = (player.y as f32 * RENDER_SCALE + 16.0)
+        .clamp(half_h, (scaled_map_h - half_h).max(half_h))
+        .round();
+
+    Camera2D {
+        target: vec2(target_x, target_y),
+        zoom: vec2(2.0 / view_w, 2.0 / view_h),
+        ..Default::default()
     }
-    Some((
-        (world.x / TILE_SIZE).floor() as u32,
-        (world.y / TILE_SIZE).floor() as u32,
-    ))
 }

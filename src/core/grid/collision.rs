@@ -1,4 +1,4 @@
-use super::{tile_grid, coords};
+use super::{coords, tile_grid};
 use crate::core::grid::coords::TILE_SIZE;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,21 +53,20 @@ impl Player {
             _ => return false,
         };
 
+        self.direction = new_dir;
+
         let new_x = self.x + dx;
         let new_y = self.y + dy;
-        
+
         if !world.is_within_bounds(new_x, new_y) {
             return false;
         }
-
-        self.direction = new_dir;
 
         let Some((tx, ty)) = coords::pixel_to_tile(new_x, new_y) else {
             return false;
         };
 
         if !world.bounds.contains(tx, ty) || world.is_solid_at(tx, ty) {
-            self.direction = Direction::South; 
             return false;
         }
 
@@ -77,8 +76,6 @@ impl Player {
     }
 }
 
-
 #[cfg(test)]
 #[path = "collision_tests.rs"]
 mod collision_tests;
-

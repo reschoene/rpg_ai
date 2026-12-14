@@ -63,6 +63,9 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
   - Thin loop (~40 lines) orchestrating: `let cmds = platform::input::poll(); let events = world.tick(dt, &cmds); platform::render::draw(&world, &events, &assets);`.
 - **No Engine Mocks:** Never create wrapper traits or monkey-patches to mock `macroquad` or `platform::*` functions.
 - `src/lib.rs` exports `pub mod core; pub mod data; pub mod platform;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
+- **Art & Asset Guidelines (`docs/art/`):**
+  - `assets/sprites/player.png`: `24×24` cells in a `4×4` grid (`96×96` px), `16×16` core hitbox at feet (`y - 8` render offset). See `docs/art/art-guide-player.md`.
+  - `assets/sprites/tileset.png`: `16×16` base grid (trees `32×32` / `2×2` tiles) mapped by numeric IDs. See `docs/art/art-guide-map.md`.
 
 ## 4. Idiomatic Rust & Agent Style
 - **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.

@@ -1,6 +1,10 @@
-use crate::core::{command::Command, event::GameEvent, grid::collision::Player};
 use super::rng::SeededRng;
-use crate::core::grid::tile_grid as tile_grid;
+use crate::core::grid::tile_grid;
+use crate::core::{command::Command, event::GameEvent, grid::collision::Player};
+use crate::data::{
+    map::parse_map,
+    tiles::{load_tile_defs, TileDef},
+};
 
 #[derive(Debug)]
 pub struct WorldState {
@@ -48,16 +52,31 @@ impl WorldState {
     }
 
     pub fn with_map(raw_map_json: &str) -> Result<Self, String> {
-        use crate::data::map;
+        let map_data = parse_map(raw_map_json)?;
+        let tile_defs = load_tile_defs("assets/data/tiles.json").unwrap_or_default();
+        Self::from_map_data(map_data, &tile_defs)
+    }
 
-        let map_data = map::parse_map(raw_map_json)?;
-
+    pub fn from_map_data(
+        map_data: crate::data::map::MapData,
+        tile_defs: &[TileDef],
+    ) -> Result<Self, String> {
         let mut world = tile_grid::TileGrid::new(map_data.width, map_data.height);
 
         for (i, &tile_id_u8) in map_data.grid.iter().enumerate() {
             let x = i % map_data.width as usize;
             let y = i / map_data.width as usize;
-            world.tiles[x + y * map_data.width as usize] = tile_grid::Tile::new(tile_id_u8 as u32);
+
+            let tile = match tile_defs.get(tile_id_u8 as usize) {
+                Some(def) => def.to_tile(tile_id_u8 as u32),
+                None => tile_grid::Tile {
+                    id: tile_id_u8 as u32,
+                    is_wall: tile_id_u8 >= 2,
+                    sprite_index: Some(tile_id_u8 * 8),
+                },
+            };
+
+            world.tiles[x + y * map_data.width as usize] = tile;
         }
 
         let spawn_x_pixels = (map_data.spawn.x as i32) * crate::core::grid::coords::TILE_SIZE;
@@ -88,33 +107,42 @@ impl WorldState {
                     if !self.player.try_move(&self.grid, 0, -16) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
+                        events.push(GameEvent::PlayerMoved {
+                            x: self.player.x,
+                            y: self.player.y,
+                        });
                     }
-                },
-
+                }
                 Command::MoveSouth => {
                     if !self.player.try_move(&self.grid, 0, 16) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
+                        events.push(GameEvent::PlayerMoved {
+                            x: self.player.x,
+                            y: self.player.y,
+                        });
                     }
-                },
-
+                }
                 Command::MoveWest => {
                     if !self.player.try_move(&self.grid, -16, 0) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
+                        events.push(GameEvent::PlayerMoved {
+                            x: self.player.x,
+                            y: self.player.y,
+                        });
                     }
-                },
-
+                }
                 Command::MoveEast => {
                     if !self.player.try_move(&self.grid, 16, 0) {
                         events.push(GameEvent::MovementBlocked);
                     } else {
-                        events.push(GameEvent::PlayerMoved { x: self.player.x, y: self.player.y });
+                        events.push(GameEvent::PlayerMoved {
+                            x: self.player.x,
+                            y: self.player.y,
+                        });
                     }
-                },
+                }
             }
         }
 

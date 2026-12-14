@@ -50,22 +50,42 @@ impl Default for WorldBounds {
 }
 
 
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Tile {
     pub id: u32,
     pub is_wall: bool,
     pub sprite_index: Option<u8>,
 }
 
+impl Default for Tile {
+    fn default() -> Self {
+        Self::new(0, None)
+    }
+}
+
 impl Tile {
-    pub fn new(id: u32) -> Self {
+    pub fn new(id: u32, sprite_index: Option<u8>) -> Self {
         let tile_id = id % 2u32;
         Tile {
             id,
             is_wall: tile_id == 1u32,
-            sprite_index: None,
+            sprite_index,
         }
     }
+
+    pub fn with_sprite(id: u32, sprite_index: Option<u8>) -> Self {
+        let tile_id = id % 2u32;
+        Tile {
+            id,
+            is_wall: tile_id == 1u32,
+            sprite_index,
+        }
+    }
+
+    pub fn empty() -> Self {
+        Self::new(0, None)
+    }
+
 }
 
 
@@ -94,7 +114,7 @@ impl TileGrid {
 
         for _ in 0..height {
             for _ in 0..width {
-                tiles.push(Tile::default());
+                tiles.push(Tile::empty());
             }
         }
 
@@ -112,12 +132,6 @@ impl TileGrid {
         layout_fn(world.tiles.as_mut_slice());
 
         world
-    }
-
-    /// Obtém índice linear do tile em (x, y) - usado internamente por get_tile*()
-    fn tile_index(&self, x: usize, y: usize) -> usize {
-        let stride = self.width_tiles;
-        y * stride + x
     }
 
     pub fn get_tile(&self, x: u32, y: u32) -> Option<&Tile> {
