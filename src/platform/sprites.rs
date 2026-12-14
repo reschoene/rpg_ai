@@ -5,9 +5,9 @@ use macroquad::prelude::*;
 #[derive(Debug, Clone)]
 pub struct AnimState {
     pub last_pos: Option<(f32, f32)>,
-    pub timer: f32,
+    pub step_timer: f32,
+    pub step_odd: bool,
     pub current_col: u8,
-    pub idle_grace: f32,
 }
 
 impl Default for AnimState {
@@ -20,35 +20,32 @@ impl AnimState {
     pub fn new() -> Self {
         Self {
             last_pos: None,
-            timer: 0.0,
+            step_timer: 0.0,
+            step_odd: false,
             current_col: 0,
-            idle_grace: 0.0,
         }
     }
 
-    /// Atualiza o estado baseado na nova posição do player e dt.
-    /// Mantém uma pequena janela de tolerância (idle_grace) para movimentos em grid.
+    /// Alterna entre Coluna 1 (passo A) e Coluna 3 (passo B) a cada movimento no grid,
+    /// retornando para Coluna 0 (parado) ao finalizar o passo.
     pub fn update(&mut self, new_pos: Option<(f32, f32)>, dt: f32) -> u8 {
         let Some((x, y)) = new_pos else {
             self.last_pos = None;
-            self.timer = 0.0;
+            self.step_timer = 0.0;
             self.current_col = 0;
-            self.idle_grace = 0.0;
             return 0;
         };
 
         if let Some((last_x, last_y)) = self.last_pos {
             let moved = (x - last_x).abs() > f32::EPSILON || (y - last_y).abs() > f32::EPSILON;
             if moved {
-                self.idle_grace = 0.15;
-                self.timer += dt * 10.0;
-                self.current_col = (self.timer as u8) % 4;
-            } else if self.idle_grace > 0.0 {
-                self.idle_grace -= dt;
-                self.timer += dt * 10.0;
-                self.current_col = (self.timer as u8) % 4;
+                self.step_odd = !self.step_odd;
+                self.step_timer = 0.11;
+                self.current_col = if self.step_odd { 1 } else { 3 };
+            } else if self.step_timer > 0.0 {
+                self.step_timer = (self.step_timer - dt).max(0.0);
+                self.current_col = if self.step_odd { 1 } else { 3 };
             } else {
-                self.timer = 0.0;
                 self.current_col = 0;
             }
         }
