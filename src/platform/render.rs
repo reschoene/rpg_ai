@@ -3,6 +3,8 @@ use crate::platform::camera::create_following_camera;
 use crate::platform::sprites::SpriteAtlas;
 use macroquad::prelude::*;
 
+const RENDER_SCALE: f32 = 2.0;
+
 pub fn draw_world(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) {
     let map_width_px = world.width_tiles as f32 * TILE_SIZE as f32;
     let map_height_px = world.height_tiles as f32 * TILE_SIZE as f32;
@@ -20,10 +22,10 @@ pub fn draw_world(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) 
 
     // Sombra de contato sob os pés do jogador
     draw_ellipse(
-        player.x as f32 + 8.0,
-        player.y as f32 + 14.0,
-        6.0,
-        2.5,
+        player.x as f32 * RENDER_SCALE + 16.0,
+        player.y as f32 * RENDER_SCALE + 22.0,
+        12.0,
+        5.0,
         0.0,
         Color::from_rgba(0, 0, 0, 90),
     );
@@ -67,14 +69,8 @@ pub fn draw_damage_popup(text: &str) {
     }
 }
 
-pub fn draw_ui(player: &Player) {
-    let health_color = if player.x == 80 && player.y == 80 {
-        Color::from_rgba(50, 200, 100, 255)
-    } else {
-        Color::from_rgba(200, 50, 50, 255)
-    };
-
-    draw_rectangle(16.0, 16.0, 80.0, 10.0, health_color);
+pub fn draw_ui(_player: &Player) {
+    // Reservado para a futura HUD
 }
 
 pub fn draw(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) {
