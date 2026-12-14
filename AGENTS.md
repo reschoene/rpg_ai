@@ -8,20 +8,16 @@
 ## 1. Tech Stack & Invariants
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
 - **Stack:** Rust (Edition 2021) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
-- **Pixel Art:** Virtual resolution `480x270`, tile size `16x16` px (`30x16` tiles = `480x256` px, leaving `14` px vertical margin). Always apply `FilterMode::Nearest` on all textures.
+- **Pixel Art & Two-Scale Architecture:**
+  - `src/core/` operates in pure logical units (`1` tile = `16×16` units; current map `30×17` tiles = `480×272` logical units).
+  - `src/platform/` applies `RENDER_SCALE = 2.0`, rendering **`32×32` px** visual tiles and **`48×48` px** character frames inside a **`640×360` px** virtual following camera (`3×` integer scale on `1920×1080`).
+  - Always apply `FilterMode::Nearest` on all textures.
 - **Validation:** Before marking any task `[x]`, run both checks verbatim (both must exit `0`):
   1. **Comment audit** (fails if any `//` non-doc comment or `/*` block comment exists in `src/`):
      `! grep -rnE --include='*.rs' '((^|[^/])//([^/!]|$)|/\*)' src/`
   2. **Lint & tests:**
      `cargo clippy --all-targets -- -D warnings && cargo test`
   Never run `cargo run` without `timeout 5s` (GUI window blocks terminal).
-- **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. For coverage, do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
-  1. **Overall % summary:**
-     `cargo llvm-cov -q --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --summary-only`
-  2. **Line-by-line inspection** (outputs all production files; lines prefixed with `0|` are uncovered):
-     `cargo llvm-cov -q --lib --text --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)"`
-
-
 - **Coverage Gate:** Maintain >= 90% line coverage on `src/core/` and `src/data/`. Do NOT use `grep`, `awk`, pipes, `--` test filters, `cargo llvm-cov report`, or invented flags. Use ONLY these two commands verbatim:
   1. **Overall % summary:**
      `cargo llvm-cov -q --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" --summary-only`
@@ -34,7 +30,7 @@
   - Unit tests **MUST live in dedicated sibling files** named `<module>_tests.rs` (max 250 lines), linked at the bottom of `<module>.rs` via:
     `#[cfg(test)] #[path = "<module>_tests.rs"] mod <module>_tests;`
 - **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), keep `<module>.rs` as the parent module with `pub use` re-exports and move cohesive pieces into `<module>/<part>.rs` (do not create a parallel `mod.rs`) BEFORE adding new code.
-- **Data-Driven Design:** Never hardcode item lists, enemy stats, skill definitions, loot tables, or map layouts in `.rs` files. Store them in `assets/data/*.json` and deserialize with `serde`.
+- **Data-Driven Design:** Never hardcode item lists, enemy stats, skill definitions, loot tables, or map layouts in `.rs` files. Store them in `assets/data/*.json` (`tiles.json` defines IDs `0..=8` with `kind`, `is_wall`, `sprite_index`) and deserialize with `serde`.
 - **Minimal Context Reads:** Only read the specific module file(s) required for the current `tasks.md` item. Never dump entire directories or unrelated modules.
 - **Meaningful Assertions:** Every `#[test]` function MUST contain at least one explicit assertion (`assert!`, `assert_eq!`, `assert_ne!`, or `matches!`) verifying return values or state changes. Tests that only call functions without asserting outcomes are forbidden.
 - **Test Integrity & Anti-Cheating Rule (Strict):**
@@ -50,22 +46,23 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
   - Pure game state (`WorldState`) and real-time simulation loop: `pub fn tick(&mut self, dt: f32, commands: &[Command]) -> Vec<GameEvent>`.
   - **FORBIDDEN to import `macroquad`**.
   - **Controlled Randomness:** All randomness (crits, hit/evasion, damage variance, loot drops) MUST use a `SeededRng` (`ChaCha8Rng`) stored inside `WorldState`. Never call `rand::thread_rng()` or `macroquad::rand` inside `core/`.
-  - **Event-Driven Output:** Never trigger visuals or audio from `core/`. Emit pure `GameEvent` variants (e.g., `DamageDealt`, `SkillCast`, `EntityDefeated`) returned by `tick()`.
+  - **Event-Driven Output:** Never trigger visuals or audio from `core/`. Emit pure `GameEvent` variants (e.g., `PlayerMoved`, `MovementBlocked`, `DamageDealt`, `EntityDefeated`) returned by `tick()`.
 - **`src/data/` (Data & Validation):**
-  - Parse `&str` with `serde_json` and validate invariants; read files from disk in `src/main.rs`. **FORBIDDEN to import `macroquad`**.
+  - Parse `&str` with `serde_json` and validate invariants (`tiles.json` IDs `0..=8`, `map.json` grid & spawn); read files from disk in `src/main.rs`. **FORBIDDEN to import `macroquad`**.
 - **`src/platform/` (Imperative Shell):**
   - The **ONLY** layer allowed to import `macroquad` (besides `src/main.rs`).
   - Strictly split responsibilities into dedicated submodules:
     - `src/platform/input.rs`: Polls `macroquad` keyboard/mouse and translates them into pure `Vec<Command>`. Never mutates `WorldState`.
-    - `src/platform/render.rs`: Accepts `&WorldState` (**immutable reference only**) and `&[GameEvent]` to draw sprites, UI bars, and damage popups. Never mutates game state.
-    - `src/platform/camera.rs`: Manages the 2D `480x256` orthographic camera and screen-to-world coordinate conversion.
+    - `src/platform/sprites.rs`: Loads textures (`player.png` `192×192`, `tileset.png` `256×256`), manages `AnimState` visual walk cycles, and draws scaled sprites (`32×32` tiles, `48×48` player).
+    - `src/platform/render.rs`: Reads `&TileGrid` / `&Player` (immutable game state) and coordinates tile/entity rendering with `RENDER_SCALE = 2.0`. Never mutates game state.
+    - `src/platform/camera.rs`: Manages the `640×360` virtual orthographic following camera with pixel-snapped clamping to map bounds (`960×544` scaled).
 - **`src/main.rs` (Entrypoint):**
-  - Thin loop (~40 lines) orchestrating: `let cmds = platform::input::poll(); let events = world.tick(dt, &cmds); platform::render::draw(&world, &events, &assets);`.
+  - Thin loop (~40 lines) orchestrating: `let cmds = platform::input::poll_commands(); world.tick(dt, &cmds); platform::render::draw(&world.grid, &world.player, &mut sprites);`.
 - **No Engine Mocks:** Never create wrapper traits or monkey-patches to mock `macroquad` or `platform::*` functions.
 - `src/lib.rs` exports `pub mod core; pub mod data; pub mod platform;`. `src/main.rs` imports from `rpg_ai::*` (never re-declare `mod` in `main.rs` or add `dead_code` attributes).
 - **Art & Asset Guidelines (`docs/art/`):**
-  - `assets/sprites/player.png`: `24×24` cells in a `4×4` grid (`96×96` px), `16×16` core hitbox at feet (`y - 8` render offset). See `docs/art/art-guide-player.md`.
-  - `assets/sprites/tileset.png`: `16×16` base grid (trees `32×32` / `2×2` tiles) mapped by numeric IDs. See `docs/art/art-guide-map.md`.
+  - `assets/sprites/player.png`: `48×48` cells in a `4×4` grid (`192×192` px; rows: North, South, West, East), `16×16` logical core hitbox (`32×32` visual) at feet (`y * 2.0 - 22.0` render offset).
+  - `assets/sprites/tileset.png`: `32×32` cells in an `8×8` grid (`256×256` px) mapped by numeric IDs `0..=8` in `assets/data/tiles.json`.
 
 ## 4. Idiomatic Rust & Agent Style
 - **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.

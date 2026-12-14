@@ -18,17 +18,30 @@ O projeto adota o padrão **Functional Core, Imperative Shell** (também conheci
 
 ### Por que essa arquitetura foi escolhida?
 * **Testabilidade em Tempo Real sem Janela Gráfica:** O núcleo (`src/core/`) avança o tempo via `world.tick(dt, commands)` e emite eventos puros (`Vec<GameEvent>`). Isso permite simular segundos inteiros de combate, *cooldowns* e IA de inimigos dentro do `cargo test` em milissegundos, mantendo **>= 90% de cobertura** sem abrir janela do Macroquad.
+* **Desacoplamento de Escala (`16` Lógico vs. `32×32` Visual):** O `src/core/` opera em unidades lógicas puras (`1` tile = `16×16` unidades), enquanto o `src/platform/` aplica `RENDER_SCALE = 2.0` na renderização, exibindo tiles `32×32` px e sprites `48×48` px sem acoplar testes unitários à resolução de tela.
 * **Aleatoriedade Reproduzível (`SeededRng`):** O combate utiliza gerador de números aleatórios com *seed* injetada no estado do mundo — garantindo imprevisibilidade real durante o gameplay e determinismo absoluto nos testes automatizados.
-* **Separação Estrita de Responsabilidades:** A leitura de teclado/mouse (`platform/input.rs`) apenas traduz hardware em intenções puras (`Command`), enquanto o renderizador (`platform/render.rs`) apenas lê o estado imutável (`&WorldState`) e reage aos eventos visuais.
+* **Separação Estrita de Responsabilidades:** A leitura de teclado/mouse (`platform/input.rs`) apenas traduz hardware em intenções puras (`Command`), enquanto o renderizador (`platform/render.rs` + `sprites.rs`) apenas lê o estado imutável e gerencia o estado visual local de animação.
 * **Otimização para LLMs Locais (Qwen 3.5 9B):** Evita o *boilerplate* de injeção de dependência, `Arc<Mutex<>>` e *lifetimes* complexos da Arquitetura Hexagonal tradicional, reduzindo o consumo de janela de contexto e prevenindo erros de *borrow checker* gerados pelo agente.
-* **Portabilidade & Save/Load Nativo:** Como todo o estado ativo vive em structs puras no `core/`, salvar/carregar partidas ou migrar de engine gráfica no futuro não exige reescrever nenhuma regra do jogo.
+
+---
+
+## 📐 Especificações Visuais, Câmera e Mundo
+
+| Camada / Elemento | Dimensão em Tiles / Grid | Dimensão em Pixels | Papel na Arquitetura |
+| :--- | :--- | :--- | :--- |
+| **Unidade Lógica (`src/core/`)** | `1×1` célula | **`16×16` unidades** | Simulação pura, colisão, *spawn* e testes unitários determinísticos. |
+| **Mundo / Mapa (`map.json`)** | **`30×17` tiles** (`510` tiles) | `480×272` lógico → **`960×544` px visuais** | Dimensão total da fase atual (`RENDER_SCALE = 2.0`). |
+| **Viewport / Câmera (`camera.rs`)** | **`20×11.25` tiles visíveis** | **`640×360` px virtuais** | Lente que acompanha o jogador com *pixel snap* e *clamp* nas bordas do mapa. |
+| **Janela / Monitor (`main.rs`)** | — | `960×540` (janela) / `1920×1080` (tela cheia) | Escala inteira exata de **`3×`** em `1920×1080` (`FilterMode::Nearest`). |
+| **Tileset (`tileset.png`)** | Grade **`8×8`** (`64` tiles) | **`256×256` px** (`32×32` por tile) | Atlas de terreno/objetos mapeado via `assets/data/tiles.json` (IDs `0..=8`). |
+| **Spritesheet (`player.png`)** | Grade **`4×4`** (`16` frames) | **`192×192` px** (`48×48` por frame) | `4` direções (linhas) × `4` frames de caminhada (colunas). |
 
 ---
 
 ## 🛠️ Stack & Ferramentas
 
 * **Linguagem:** Rust (Edition 2021)
-* **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (resolução virtual `480x270`, grid/tiles `16x16` px, `30x16` tiles = `480x256` px com `14` px de margem vertical no viewport, escala inteira `960x540`)
+* **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (viewport virtual `640×360`, tiles visuais `32×32` px, escala `3×` em `1920×1080`, `FilterMode::Nearest`)
 * **Serialização & RNG:** `serde`, `serde_json`, `rand` e `rand_chacha`
 * **Qualidade, Linter & Cobertura:** `cargo clippy --all-targets -- -D warnings`, `cargo test` e `cargo-llvm-cov` (meta >= 90% em `core/` e `data/`)
 * **Workflow SDD:** [OpenSpec](https://openspec.dev) (`proposal` → `specs` → `design` → `tasks` → `archive`)
@@ -46,23 +59,24 @@ rpg_v0/
 │   └── macroquad/             # Base de conhecimento offline do Macroquad 0.4.14 (Progressive Disclosure)
 ├── openspec/                  # Especificações formais (SDD), config.yaml e histórico de mudanças
 ├── assets/
-│   ├── data/                  # Definições estáticas em JSON (tiles, mapas, monstros, skills, itens)
-│   └── sprites/               # Spritesheets pixel art 2D top-down (16x16 px)
+│   ├── data/                  # Definições estáticas em JSON (tiles.json, map.json, monstros, itens)
+│   └── sprites/               # Spritesheets 32-bit pixel art (tileset.png 256x256, player.png 192x192)
 └── src/
     ├── lib.rs                 # Exportação pública dos módulos para testes e binário
-    ├── main.rs                # Game loop (960x540 -> 480x270): poll -> world.tick -> draw
+    ├── main.rs                # Game loop (960x540 -> 640x360): poll -> world.tick -> draw
     ├── core/                  # FUNCTIONAL CORE — Simulação pura (ZERO imports de macroquad)
     │   ├── world.rs           # Estado raiz (WorldState) e avanço de tempo tick(dt, commands)
     │   ├── command.rs         # Intenções puras do jogador (Move, BasicAttack, UseSkill)
     │   ├── event.rs           # Eventos emitidos pelo core (DamagePopup, HitEffect, EntityDied)
     │   ├── rng.rs             # Wrapper determinístico (ChaCha8Rng) para crítico, esquiva e drops
-    │   ├── grid/              # Mapa 2D top-down, conversão pixel/tile, colisão e *_tests.rs
+    │   ├── grid/              # Mapa 2D top-down (unidades lógicas 16x16), colisão e *_tests.rs
     │   └── combat/            # (planejado) Atributos, timers de ASPD/cast/cooldown e fórmulas de dano
     ├── data/                  # Parse de &str, validação JSON via serde e *_tests.rs (disco em main.rs)
     └── platform/              # IMPERATIVE SHELL — Única camada que importa macroquad
-        ├── camera.rs          # Câmera 2D ortogonal (480x270) e follow clamped
+        ├── camera.rs          # Câmera 2D ortogonal (640x360) com follow e clamp nas bordas
         ├── input.rs           # Captura de teclado/mouse convertida em Vec<Command>
-        └── render.rs          # Desenho pixel art (lê &WorldState imutável + &[GameEvent])
+        ├── sprites.rs         # Carregamento de texturas, AnimState e desenho 32x32 / 48x48
+        └── render.rs          # Desenho do mundo (lê &WorldState e aplica RENDER_SCALE = 2.0)
 ```
 
 ---
@@ -103,11 +117,11 @@ cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" 
 
 ## 📋 Roadmap (SDD / OpenSpec)
 
-- [x] **`grid-movement`:** World grid base (`30x16` tiles de `16x16` px = `480x256` px dentro do viewport `480x270`, com margem vertical), movimentação ortogonal do jogador, colisão com limites/paredes e renderização placeholder.
+- [x] **`grid-movement`:** World grid base (`30×17` tiles em unidades lógicas `16×16`), movimentação ortogonal do jogador, colisão com limites/paredes e renderização placeholder.
 - [x] **`test-coverage-baseline`:** Extração de testes unitários para arquivos irmãos (`*_tests.rs`) e cobertura de linhas >= 90% em `src/core/` e `src/data/`.
 - [x] **`realtime-shell-refactor`:** Adoção explícita de *Functional Core, Imperative Shell* (`src/platform/input.rs` + `render.rs`), introdução de `Command`, `GameEvent`, `SeededRng` e `world.tick(dt, commands)`.
 - [x] **`code-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
-- [x] **`map-loader`:** Carregamento de mapas e layouts de fases 2D top-down a partir de `assets/data/*.json`.
-- [ ] **`pixel-sprites`:** Substituição dos placeholders por spritesheets `16x16` com `FilterMode::Nearest` e animações direcionais.
+- [x] **`map-loader`:** Carregamento de mapas e definições de terreno (`IDs 0..=8`) a partir de `assets/data/map.json` e `tiles.json`.
+- [x] **`pixel-sprites`:** Spritesheets 32-bit (`tileset.png` `256×256` e `player.png` `192×192`) com `FilterMode::Nearest`, `RENDER_SCALE = 2.0`, câmera `640×360` seguindo o jogador e animações direcionais.
 - [ ] **`realtime-combat`:** Sistema em tempo real de atributos, velocidade de ataque, conjuração, *cooldowns*, IA básica de inimigos e popups de dano.
 - [ ] **`inventory-dialogue`:** Inventário, *drops* aleatórios baseados em dados e interação com NPCs.
