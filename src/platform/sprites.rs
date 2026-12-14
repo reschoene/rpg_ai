@@ -118,6 +118,15 @@ impl SpriteAtlas {
             let source_x = (anim_col as f32) * cell_size;
             let source_y = (dir_row as f32) * cell_size;
 
+            draw_ellipse(
+                player.x as f32 + 8.0,
+                player.y as f32 + 14.0,
+                6.0,
+                2.5,
+                0.0,
+                Color::from_rgba(0, 0, 0, 90),
+            );
+
             draw_texture_ex(
                 texture,
                 player.x as f32 - 4.0,

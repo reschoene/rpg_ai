@@ -15,7 +15,7 @@ pub struct MapData {
 }
 
 /// Parse e valida string JSON em MapData.
-/// Valida: width > 0, height > 0, count == width × height, tiles em 0..=5, spawn dentro bounds em tile caminhável.
+/// Valida: width > 0, height > 0, count == width × height, tiles em 0..=8, spawn dentro bounds em tile caminhável.
 pub fn parse_map(raw: &str) -> Result<MapData, String> {
     let map: serde_json::Value = serde_json::from_str(raw)
         .map_err(|e| format!("Failed to deserialize JSON: {}", e))?;
@@ -73,9 +73,9 @@ pub fn parse_map(raw: &str) -> Result<MapData, String> {
             .as_u64()
             .ok_or_else(|| format!("Tile at index {} is not a valid non-negative integer", i))?;
 
-        if tile_id > 5 {
+        if tile_id > 8 {
             return Err(format!(
-                "Invalid tile ID {} at index {}. Only 0..=5 are allowed.",
+                "Invalid tile ID {} at index {}. Only 0..=8 are allowed.",
                 tile_id, i
             ));
         }
@@ -91,7 +91,8 @@ pub fn parse_map(raw: &str) -> Result<MapData, String> {
 
     let spawn_idx = (spawn_y as usize) * (width as usize) + (spawn_x as usize);
     let spawn_tile = grid[spawn_idx];
-    if spawn_tile != 0 && spawn_tile != 1 {
+    let is_walkable_spawn = matches!(spawn_tile, 0 | 1 | 6 | 8);
+    if !is_walkable_spawn {
         return Err(format!(
             "Spawn point ({}, {}) is on a blocked tile (ID {}) instead of walkable terrain",
             spawn_x, spawn_y, spawn_tile

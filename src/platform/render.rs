@@ -32,10 +32,14 @@ fn draw_tile_at(x: u32, y: u32, world: &TileGrid, sprites: &SpriteAtlas) {
         Color::from_rgba(210, 195, 165, 255)
     };
 
-    let sprite_index = tile.sprite_index.map(|i| i as usize);
     let dest_x = x as f32 * TILE_SIZE as f32;
     let dest_y = y as f32 * TILE_SIZE as f32;
 
+    if tile.id >= 5 {
+        sprites.draw_tile(Some(0), fallback_color, dest_x, dest_y);
+    }
+
+    let sprite_index = tile.sprite_index.map(|i| i as usize);
     sprites.draw_tile(sprite_index, fallback_color, dest_x, dest_y);
 }
 
