@@ -1,10 +1,13 @@
 use crate::core::{grid::collision::Player, grid::coords::TILE_SIZE, grid::tile_grid::TileGrid};
-use crate::platform::camera::create_camera;
+use crate::platform::camera::create_following_camera;
 use crate::platform::sprites::SpriteAtlas;
 use macroquad::prelude::*;
 
 pub fn draw_world(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) {
-    let cam = create_camera();
+    let map_width_px = world.width_tiles as f32 * TILE_SIZE as f32;
+    let map_height_px = world.height_tiles as f32 * TILE_SIZE as f32;
+
+    let cam = create_following_camera(player, map_width_px, map_height_px);
     set_camera(&cam);
 
     clear_background(Color::from_rgba(24, 28, 36, 255));
@@ -14,6 +17,16 @@ pub fn draw_world(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) 
             draw_tile_at(x as u32, y as u32, world, sprites);
         }
     }
+
+    // Sombra de contato sob os pés do jogador
+    draw_ellipse(
+        player.x as f32 + 8.0,
+        player.y as f32 + 14.0,
+        6.0,
+        2.5,
+        0.0,
+        Color::from_rgba(0, 0, 0, 90),
+    );
 
     sprites.draw_player(player, get_frame_time());
 
@@ -35,8 +48,10 @@ fn draw_tile_at(x: u32, y: u32, world: &TileGrid, sprites: &SpriteAtlas) {
     let dest_x = x as f32 * TILE_SIZE as f32;
     let dest_y = y as f32 * TILE_SIZE as f32;
 
-    if tile.id >= 5 {
+    if tile.id == 5 || tile.id == 7 {
         sprites.draw_tile(Some(0), fallback_color, dest_x, dest_y);
+    } else if tile.id == 8 {
+        sprites.draw_tile(Some(24), fallback_color, dest_x, dest_y);
     }
 
     let sprite_index = tile.sprite_index.map(|i| i as usize);
@@ -59,7 +74,7 @@ pub fn draw_ui(player: &Player) {
         Color::from_rgba(200, 50, 50, 255)
     };
 
-    draw_rectangle(-40.0, -60.0, 80.0, 10.0, health_color);
+    draw_rectangle(16.0, 16.0, 80.0, 10.0, health_color);
 }
 
 pub fn draw(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) {
