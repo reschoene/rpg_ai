@@ -9,7 +9,7 @@ struct KeyState {
     right: bool,
 }
 
-/// Lê o estado atual das teclas e retorna um vetor de comandos.
+/// Lê o estado atual das teclas (pressionadas no frame) e retorna um vetor de comandos.
 pub fn poll_commands() -> Vec<Command> {
     let state = read_key_state();
 
@@ -32,7 +32,12 @@ fn read_key_state() -> KeyState {
     let left = is_key_pressed(KeyCode::A) || is_key_pressed(KeyCode::Left);
     let right = is_key_pressed(KeyCode::D) || is_key_pressed(KeyCode::Right);
 
-    KeyState { up, down, left, right }
+    KeyState {
+        up,
+        down,
+        left,
+        right,
+    }
 }
 
 /// Lê o estado atual das teclas e retorna a direção do jogador.

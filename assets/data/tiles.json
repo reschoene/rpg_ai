@@ -1,30 +1,8 @@
-{
-  "tiles": {
-    "floor": {
-      "id": 1,
-      "is_wall": false,
-      "sprite_index": 0,
-      "color": "#D4C5A9"
-    },
-    "wall": {
-      "id": 2,
-      "is_wall": true,
-      "sprite_index": 1,
-      "color": "#6B705E"
-    },
-    "empty": {
-      "id": 3,
-      "is_wall": false,
-      "sprite_index": null,
-      "color": "#2C3E50"
-    }
-  },
-  "base_tiles": [
-    {"id": 0, "name": "grama_lisa", "wall": false},
-    {"id": 1, "name": "grama_flores", "wall": false},
-    {"id": 2, "name": "estrada_terra", "wall": false},
-    {"id": 3, "name": "transicao_terra_grama", "wall": false},
-    {"id": 4, "name": "rocha_solido", "wall": true},
-    {"id": 5, "name": "pedra_placa", "wall": true}
-  ]
-}
+[
+  { "kind": "grass", "is_wall": false, "sprite_index": 0 },
+  { "kind": "dirt_road", "is_wall": false, "sprite_index": 8 },
+  { "kind": "mountain_wall", "is_wall": true, "sprite_index": 16 },
+  { "kind": "cliff_top", "is_wall": true, "sprite_index": 18 },
+  { "kind": "water", "is_wall": true, "sprite_index": 24 },
+  { "kind": "rock_medium", "is_wall": true, "sprite_index": 38 }
+]

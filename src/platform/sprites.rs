@@ -1,13 +1,13 @@
-use macroquad::prelude::*;
 use crate::core::grid::collision::{Direction, Player};
+use macroquad::prelude::*;
 
 /// Estado local de animação para ciclar frames na camada platform.
 #[derive(Debug, Clone)]
 pub struct AnimState {
-    /// Última posição do player (x, y) - usado para detectar movimento.
     pub last_pos: Option<(f32, f32)>,
-    /// Timer acumulado em dt quando o player está se movendo.
     pub timer: f32,
+    pub current_col: u8,
+    pub idle_grace: f32,
 }
 
 impl Default for AnimState {
@@ -17,50 +17,44 @@ impl Default for AnimState {
 }
 
 impl AnimState {
-    /// Cria novo estado de animação.
     pub fn new() -> Self {
         Self {
             last_pos: None,
             timer: 0.0,
+            current_col: 0,
+            idle_grace: 0.0,
         }
     }
 
     /// Atualiza o estado baseado na nova posição do player e dt.
-    /// Retorna a coluna de frame para renderizar (0-3).
+    /// Mantém uma pequena janela de tolerância (idle_grace) para movimentos em grid.
     pub fn update(&mut self, new_pos: Option<(f32, f32)>, dt: f32) -> u8 {
-        let (anim_col, reset_timer) = if let Some((last_x, last_y)) = self.last_pos {
-            match new_pos {
-                None => (0, true),
-                Some(pos) => {
-                    if pos.0 == last_x && pos.1 == last_y {
-                        self.timer = 0.0;
-                        (0, false)
-                    } else {
-                        self.timer += dt * 60.0;
-                        let col = ((self.timer % 4.0) as u8).min(3);
-                        (col, false)
-                    }
-                },
-            }
-        } else {
-            match new_pos {
-                None => (0, true),
-                Some(pos) => {
-                    self.last_pos = Some(pos);
-                    let col = ((self.timer % 4.0) as u8).min(3);
-                    (col, false)
-                },
-            }
-        };
-
-        if reset_timer {
+        let Some((x, y)) = new_pos else {
             self.last_pos = None;
             self.timer = 0.0;
-        } else {
-            let _ = new_pos.map(|p| self.last_pos = Some(p));
+            self.current_col = 0;
+            self.idle_grace = 0.0;
+            return 0;
+        };
+
+        if let Some((last_x, last_y)) = self.last_pos {
+            let moved = (x - last_x).abs() > f32::EPSILON || (y - last_y).abs() > f32::EPSILON;
+            if moved {
+                self.idle_grace = 0.15;
+                self.timer += dt * 10.0;
+                self.current_col = (self.timer as u8) % 4;
+            } else if self.idle_grace > 0.0 {
+                self.idle_grace -= dt;
+                self.timer += dt * 10.0;
+                self.current_col = (self.timer as u8) % 4;
+            } else {
+                self.timer = 0.0;
+                self.current_col = 0;
+            }
         }
 
-        anim_col
+        self.last_pos = Some((x, y));
+        self.current_col
     }
 }
 
@@ -68,6 +62,7 @@ impl AnimState {
 pub struct SpriteAtlas {
     pub player: Option<Texture2D>,
     pub tileset: Option<Texture2D>,
+    pub player_anim: AnimState,
 }
 
 impl Default for SpriteAtlas {
@@ -77,11 +72,11 @@ impl Default for SpriteAtlas {
 }
 
 impl SpriteAtlas {
-    /// Cria novo atlas com texturas None (fallback para cores).
     pub fn new() -> Self {
         Self {
             player: None,
             tileset: None,
+            player_anim: AnimState::new(),
         }
     }
 
@@ -92,33 +87,29 @@ impl SpriteAtlas {
             if player_texture.width() == 96.0 && player_texture.height() == 96.0 {
                 player_texture.set_filter(FilterMode::Nearest);
                 atlas.player = Some(player_texture);
-            } else {
-                atlas.player = None;
             }
         }
 
         if let Ok(tileset_texture) = load_texture("assets/sprites/tileset.png").await {
-            let w_valid = (tileset_texture.width() as u32).is_multiple_of(16) && 
-                          (tileset_texture.height() as u32).is_multiple_of(16);
+            let w_valid = (tileset_texture.width() as u32).is_multiple_of(16)
+                && (tileset_texture.height() as u32).is_multiple_of(16);
 
             if w_valid {
                 tileset_texture.set_filter(FilterMode::Nearest);
                 atlas.tileset = Some(tileset_texture);
-            } else {
-                atlas.tileset = None;
             }
         }
 
         atlas
     }
-}
 
-impl SpriteAtlas {
-    /// Desenha o player com animação de caminhada e offset vertical correto.
-    pub fn draw_player(&self, player: &Player, mut anim_state: AnimState) {
+    /// Atualiza e desenha o player com animação persistente entre frames.
+    pub fn draw_player(&mut self, player: &Player, dt: f32) {
+        let anim_col = self
+            .player_anim
+            .update(Some((player.x as f32, player.y as f32)), dt);
+
         if let Some(ref texture) = self.player {
-            let anim_col = anim_state.update(Some((player.x as f32, player.y as f32)), 0.016);
-
             let dir_row = match player.direction {
                 Direction::North => 0,
                 Direction::South => 1,
@@ -143,8 +134,8 @@ impl SpriteAtlas {
             );
         } else {
             draw_rectangle(
-                player.x as f32 - 8.0,
-                player.y as f32 - 8.0,
+                player.x as f32,
+                player.y as f32,
                 16.0,
                 16.0,
                 Color::from_rgba(255, 80, 80, 255),
@@ -152,20 +143,27 @@ impl SpriteAtlas {
         }
     }
 
-    pub fn draw_tile(&self, sprite_index: Option<usize>, fallback_color: Color, dest_x: f32, dest_y: f32) {
+    pub fn draw_tile(
+        &self,
+        sprite_index: Option<usize>,
+        fallback_color: Color,
+        dest_x: f32,
+        dest_y: f32,
+    ) {
         let tile_size = 16.0;
 
-        if let Some(idx) = sprite_index {
-            if let Some(ref texture) = self.tileset {
-                let cols = (texture.width() / 16.0) as u32;
-                
-                let source_x = (idx % cols as usize) as f32 * tile_size;
-                let source_y = (idx / cols as usize) as f32 * tile_size;
+        if let (Some(idx), Some(ref texture)) = (sprite_index, &self.tileset) {
+            let cols = (texture.width() / tile_size) as usize;
+            let rows = (texture.height() / tile_size) as usize;
+
+            if cols > 0 && rows > 0 && idx < cols * rows {
+                let source_x = (idx % cols) as f32 * tile_size;
+                let source_y = (idx / cols) as f32 * tile_size;
 
                 draw_texture_ex(
                     texture,
-                    dest_x - tile_size / 2.0,
-                    dest_y - tile_size / 2.0,
+                    dest_x,
+                    dest_y,
                     WHITE,
                     DrawTextureParams {
                         dest_size: Some(vec2(tile_size, tile_size)),
@@ -173,24 +171,11 @@ impl SpriteAtlas {
                         ..Default::default()
                     },
                 );
-            } else {
-                draw_rectangle(
-                    dest_x - tile_size / 2.0,
-                    dest_y - tile_size / 2.0,
-                    tile_size,
-                    tile_size,
-                    fallback_color,
-                );
+                return;
             }
-        } else {
-            draw_rectangle(
-                dest_x - tile_size / 2.0,
-                dest_y - tile_size / 2.0,
-                tile_size,
-                tile_size,
-                fallback_color,
-            );
         }
+
+        draw_rectangle(dest_x, dest_y, tile_size, tile_size, fallback_color);
     }
 
     pub fn is_loaded(&self) -> bool {
