@@ -123,5 +123,6 @@ cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" 
 - [x] **`code-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
 - [x] **`map-loader`:** Carregamento de mapas e definições de terreno (`IDs 0..=8`) a partir de `assets/data/map.json` e `tiles.json`.
 - [x] **`pixel-sprites`:** Spritesheets 32-bit (`tileset.png` `256×256` e `player.png` `192×192`) com `FilterMode::Nearest`, `RENDER_SCALE = 2.0`, câmera `640×360` seguindo o jogador e animações direcionais.
+- [x] **`add-multi-map-portals`:** Multi-mapa com portais declarativos (JSON), fade transition cinematográfico (0.2s out/in) e anti-loop espacial estrito para teleporte entre vila, floresta e caverna.
 - [ ] **`realtime-combat`:** Sistema em tempo real de atributos, velocidade de ataque, conjuração, *cooldowns*, IA básica de inimigos e popups de dano.
 - [ ] **`inventory-dialogue`:** Inventário, *drops* aleatórios baseados em dados e interação com NPCs.
