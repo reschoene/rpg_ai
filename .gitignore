@@ -15,3 +15,5 @@
 *.swo
 .vscode/
 .idea/
+dist/
+*.zip
