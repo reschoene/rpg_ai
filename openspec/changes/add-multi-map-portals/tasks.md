@@ -1,13 +1,13 @@
 # Tasks: Multi-Map Portals Implementation
 
 ## Grupo 1: Arquivos de dados e mapas JSON
-- [ ] Criar `assets/data/maps.json` mapeando IDs `"0"`, `"1"`, `"2"` para `assets/data/maps/map_0_village.json`, `map_1_forest.json` e `map_2_cave.json`
-- [ ] Criar `assets/data/maps/map_0_village.json` a partir de `assets/data/map.json` adicionando `"name": "village"` e array `"portals"`
-- [ ] Criar `assets/data/maps/map_1_forest.json` e `assets/data/maps/map_2_cave.json` com layouts distintos e portais bidirecionais entre os 3 mapas
+- [x] Criar `assets/data/maps.json` mapeando IDs `"0"`, `"1"`, `"2"` para `assets/data/maps/map_0_village.json`, `map_1_forest.json` e `map_2_cave.json`
+- [x] Criar `assets/data/maps/map_0_village.json` a partir de `assets/data/map.json` adicionando `"name": "village"` e array `"portals"`
+- [x] Criar `assets/data/maps/map_1_forest.json` e `assets/data/maps/map_2_cave.json` com layouts distintos e portais bidirecionais entre os 3 mapas
 
 ## Grupo 2: Parser de portais e índice em `src/data/map.rs`
-- [ ] Adicionar `PortalData`, `MapDataWithPortals`, `parse_map_with_portals(&str)` (validando bounds e tile caminhável) e `parse_map_index(&str)` em `src/data/map.rs`
-- [ ] Criar/atualizar testes unitários em `src/data/map_tests.rs` cobrindo portais válidos, fora dos limites, em parede e parsing de `maps.json`
+- [x] Adicionar `PortalData`, `MapDataWithPortals`, `parse_map_with_portals(&str)` (validando bounds e tile caminhável) e `parse_map_index(&str)` em `src/data/map.rs`
+- [x] Criar/atualizar testes unitários em `src/data/map_tests.rs` cobrindo portais válidos, fora dos limites, em parede e parsing de `maps.json`
 - [ ] Validar `cargo test` e confirmar que `src/data/map.rs` permanece abaixo de 200 linhas
 
 ## Grupo 3: Módulo puro `src/core/portal.rs` e evento
