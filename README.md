@@ -1,6 +1,6 @@
 # RPG AI — 2D Top-Down Action RPG in Rust (Built with Local AI & SDD)
 
-Prova de conceito (POC) de um **Action RPG 2D Pixel Art (Top-Down) em tempo real** desenvolvido em **Rust**, utilizando um fluxo de **Spec-Driven Development (SDD)** conduzido 100% localmente por uma LLM de 9B parâmetros (**Qwen 3.5 9B**).
+Prova de conceito (POC) de um **Action RPG 2D Pixel Art (Top-Down) em tempo real** desenvolvido em **Rust**, utilizando um fluxo de **Spec-Driven Development (SDD)** conduzido 100% localmente por uma LLM de 9B parâmetros (**JackOD-9B-Coder**, derivado de Qwen 3.5 9B).
 
 ---
 
@@ -21,7 +21,7 @@ O projeto adota o padrão **Functional Core, Imperative Shell** (também conheci
 * **Desacoplamento de Escala (`16` Lógico vs. `32×32` Visual):** O `src/core/` opera em unidades lógicas puras (`1` tile = `16×16` unidades), enquanto o `src/platform/` aplica `RENDER_SCALE = 2.0` na renderização, exibindo tiles `32×32` px e sprites `48×48` px sem acoplar testes unitários à resolução de tela.
 * **Aleatoriedade Reproduzível (`SeededRng`):** O combate utiliza gerador de números aleatórios com *seed* injetada no estado do mundo — garantindo imprevisibilidade real durante o gameplay e determinismo absoluto nos testes automatizados.
 * **Separação Estrita de Responsabilidades:** A leitura de teclado/mouse (`platform/input.rs`) apenas traduz hardware em intenções puras (`Command`), enquanto o renderizador (`platform/render.rs` + `sprites.rs`) apenas lê o estado imutável e gerencia o estado visual local de animação.
-* **Otimização para LLMs Locais (Qwen 3.5 9B):** Evita o *boilerplate* de injeção de dependência, `Arc<Mutex<>>` e *lifetimes* complexos da Arquitetura Hexagonal tradicional, reduzindo o consumo de janela de contexto e prevenindo erros de *borrow checker* gerados pelo agente.
+* **Otimização para LLMs Locais (JackOD-9B-Coder):** Evita o *boilerplate* de injeção de dependência, `Arc<Mutex<>>` e *lifetimes* complexos da Arquitetura Hexagonal tradicional, reduzindo o consumo de janela de contexto e prevenindo erros de *borrow checker* gerados pelo agente.
 
 ---
 
@@ -40,12 +40,12 @@ O projeto adota o padrão **Functional Core, Imperative Shell** (também conheci
 
 ## 🛠️ Stack & Ferramentas
 
-* **Linguagem:** Rust (Edition 2021)
+* **Linguagem:** Rust (Edition 2024)
 * **Engine 2D:** [Macroquad](https://macroquad.rs) `0.4.14` (viewport virtual `640×360`, tiles visuais `32×32` px, escala `3×` em `1920×1080`, `FilterMode::Nearest`)
 * **Serialização & RNG:** `serde`, `serde_json`, `rand` e `rand_chacha`
 * **Qualidade, Linter & Cobertura:** `cargo clippy --all-targets -- -D warnings`, `cargo test` e `cargo-llvm-cov` (meta >= 90% em `core/` e `data/`)
 * **Workflow SDD:** [OpenSpec](https://openspec.dev) (`proposal` → `specs` → `design` → `tasks` → `archive`)
-* **Agente & LLM Local:** [OpenCode](https://opencode.ai) + [Ollama](https://ollama.com) (`qwen3.5:9b`, contexto `96K`, KV Cache `q8_0`)
+* **Agente & LLM Local:** [OpenCode](https://opencode.ai) + [Ollama](https://ollama.com) (`jackod-coder-96k` / `JackOD-9B-Coder` modo texto, contexto `96K`, reserva `qwen3.5:9b`)
 
 ---
 
@@ -123,6 +123,6 @@ cargo llvm-cov --lib --ignore-filename-regex "(platform|main\.rs|.*_tests\.rs)" 
 - [x] **`code-polish`:** Polimento interno (docstrings concisas, iteradores idiomáticos e zero `.unwrap()`) preservando contratos e testes.
 - [x] **`map-loader`:** Carregamento de mapas e definições de terreno (`IDs 0..=8`) a partir de `assets/data/map.json` e `tiles.json`.
 - [x] **`pixel-sprites`:** Spritesheets 32-bit (`tileset.png` `256×256` e `player.png` `192×192`) com `FilterMode::Nearest`, `RENDER_SCALE = 2.0`, câmera `640×360` seguindo o jogador e animações direcionais.
-- [x] **`add-multi-map-portals`:** Multi-mapa com portais declarativos (JSON), fade transition cinematográfico (0.2s out/in) e anti-loop espacial estrito para teleporte entre vila, floresta e caverna.
+- [ ] **`add-multi-map-portals`:** Multi-mapa com portais declarativos (JSON), fade transition cinematográfico (0.2s out/in) e anti-loop espacial estrito para teleporte entre vila, floresta e caverna.
 - [ ] **`realtime-combat`:** Sistema em tempo real de atributos, velocidade de ataque, conjuração, *cooldowns*, IA básica de inimigos e popups de dano.
 - [ ] **`inventory-dialogue`:** Inventário, *drops* aleatórios baseados em dados e interação com NPCs.

@@ -7,7 +7,7 @@
 
 ## 1. Tech Stack & Invariants
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
-- **Stack:** Rust (Edition 2021) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
+- **Stack:** Rust (Edition 2024) + `macroquad` 0.4.14 + `serde` + `serde_json` + `rand` / `rand_chacha`.
 - **Pixel Art & Two-Scale Architecture:**
   - `src/core/` operates in pure logical units (`1` tile = `16×16` units; current map `30×17` tiles = `480×272` logical units).
   - `src/platform/` applies `RENDER_SCALE = 2.0`, rendering **`32×32` px** visual tiles and **`48×48` px** character frames inside a **`640×360` px** virtual following camera (`3×` integer scale on `1920×1080`).

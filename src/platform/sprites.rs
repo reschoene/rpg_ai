@@ -170,7 +170,7 @@ impl SpriteAtlas {
         let dest_x = logical_dest_x * RENDER_SCALE;
         let dest_y = logical_dest_y * RENDER_SCALE;
 
-        if let (Some(idx), Some(ref texture)) = (sprite_index, &self.tileset) {
+        if let (Some(idx), Some(texture)) = (sprite_index, &self.tileset) {
             let cols = 8usize;
             let rows = 8usize;
             let src_tile_size = texture.width() / cols as f32;
