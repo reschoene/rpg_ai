@@ -8,7 +8,7 @@
 ## Grupo 2: Parser de portais e índice em `src/data/map.rs`
 - [x] Adicionar `PortalData`, `MapDataWithPortals`, `parse_map_with_portals(&str)` (validando bounds e tile caminhável) e `parse_map_index(&str)` em `src/data/map.rs`
 - [x] Criar/atualizar testes unitários em `src/data/map_tests.rs` cobrindo portais válidos, fora dos limites, em parede e parsing de `maps.json`
-- [ ] Validar `cargo test` e confirmar que `src/data/map.rs` permanece abaixo de 200 linhas
+- [x] Validar `cargo test` e confirmar que `src/data/map.rs` permanece abaixo de 200 linhas (112 linhas)
 
 ## Grupo 3: Módulo puro `src/core/portal.rs` e evento
 - [ ] Adicionar variant `PortalTriggered { target_map_id: u8, target_x: i32, target_y: i32 }` em `src/core/event.rs`

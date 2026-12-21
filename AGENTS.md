@@ -5,19 +5,17 @@
 - **Retry Limit on Failure:** If a command fails or times out (`exit code != 0`), you may retry at most **2 times** with a different approach. If it still fails, stop and report the error to the user.
 - **Small Edits & Edit Recovery:** Make one small `edit` call per file turn (never combine distant edits in one call). If `edit` fails with `Could not find oldString`, **NEVER** retry the same `edit` blindly — immediately call `read` on the target lines to verify exact whitespace, or rewrite the whole file using `write` (since production files are < 200 lines).
 
-## 0.1 Rust Skills - Mandatory Loading (OpenSpec / apply Flow)
+## 0.1 Rust Skills - On-Demand Loading (Token-Saving Rule)
 - **Skill location:** Global skill installed at `~/.agents/skills/rust-skills` (available as `@rust-skills`). Do NOT reinstall per-project.
-- **When to load:** BEFORE writing, editing, or reviewing ANY `.rs` file or `Cargo.toml`. This applies even when the user started with `/openspec-apply-change` or any other slash command. The slash command controls the PROCESS. The skill controls the CODE.
-- **How to load:** Use the `skill` tool with `rust-skills`, or invoke `@rust-skills` in the prompt. Do NOT rely on auto-discovery alone — JackOD-9B often skips it when focused on OpenSpec instructions.
-- **When NOT to load:** During spec / plan / tasks writing phases. Only load it at IMPLEMENTATION time, when you are about to touch `.rs` code.
-- **Token budget - CRITICAL for 9B / 96k context:** The `SKILL.md` of `rust-skills` is ~10k tokens and is an INDEX, not the full rules. After loading it, read **AT MOST 2 files** from `rules/` per task. Never read `async/`, `ffi/`, `macros/`, `unsafe-advanced/`, or `tokio/` references unless the task is explicitly about that topic. This project is sync, single-loop Macroquad — Tokio / async / FFI do NOT apply.
-- **Conflict resolution - PROJECT WINS:** If `rust-skills` suggests something that conflicts with this AGENTS.md, **THIS AGENTS.md WINS, always**. Examples:
-    - Skill says use `thiserror` / `anyhow` -> IGNORE. This project uses plain `Result` + `?`, no extra error crates.
+- **When NOT to load (Default):** Do **NOT** load `rust-skills` automatically at the start of `/openspec-apply-change`, during spec/plan/tasks phases, or when running validation/test commands. Section 4 of this file already embeds the core Rust 2024 idioms.
+- **When to load (Exception only):** Load `rust-skills` ONLY if you hit an unfamiliar Rust 2024 compiler/clippy error or complex ownership/lifetime issue that Section 4 does not cover.
+- **Token budget - CRITICAL for 9B / 96k context:** The `SKILL.md` of `rust-skills` is ~10k tokens. If loaded, read **AT MOST 1 file** from `rules/` for the specific issue. Never read `async/`, `ffi/`, `macros/`, `unsafe-advanced/`, or `tokio/` references (this project is sync, single-loop Macroquad).
+- **Conflict resolution - PROJECT WINS:** If `rust-skills` suggests something that conflicts with this AGENTS.md, **THIS AGENTS.md WINS, always**:
+    - Skill says use `thiserror` / `anyhow` -> IGNORE. Use plain `Result` + `?`, no extra error crates.
     - Skill says use `trait`, generics, builder, `Rc<RefCell>` -> IGNORE. See Section 4 YAGNI: plain structs / enums / free functions first.
     - Skill says add `///` doc on private items or `//` comments -> IGNORE. See Section 4: only `///` on `pub` items, zero `//` / `/* */`.
     - Skill says use `.unwrap()` in "safe" places -> IGNORE. See Section 4: zero `.unwrap()` / `.expect()` in production code.
     - Skill says split file for other reasons -> IGNORE unless it also violates the 200-line limit in Section 2.
-- **Project overlay - what rust-skills does NOT know:** The generic skill does not know your architecture. Always apply BOTH: `rust-skills` for idiomatic Rust 2024 + this AGENTS.md for Functional Core / Macroquad / 200-line / comment-ban rules.
 
 ## 1. Tech Stack & Invariants
 - **Genre & Perspective:** Real-time 2D Top-Down Pixel Art Action RPG (strictly 2D orthogonal — **NO isometric projection**).
@@ -45,7 +43,10 @@
     `#[cfg(test)] #[path = "<module>_tests.rs"] mod <module>_tests;`
 - **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), keep `<module>.rs` as the parent module with `pub use` re-exports and move cohesive pieces into `<module>/<part>.rs` (do not create a parallel `mod.rs`) BEFORE adding new code.
 - **Data-Driven Design:** Never hardcode item lists, enemy stats, skill definitions, loot tables, or map layouts in `.rs` files. Store them in `assets/data/*.json` (`tiles.json` defines IDs `0..=8` with `kind`, `is_wall`, `sprite_index`) and deserialize with `serde`.
-- **Minimal Context Reads:** Only read the specific module file(s) required for the current `tasks.md` item. Never dump entire directories or unrelated modules.
+- **Minimal Context Reads (CRITICAL for 9B / 96k context):**
+    - Only read the specific module file(s) required for the **current unchecked `[ ]` item** in `tasks.md`.
+    - When resuming an OpenSpec change with already-completed `[x]` tasks, **DO NOT** read files belonging to completed `[x]` tasks, and **DO NOT** read `design.md` or `spec.md` unless the current `[ ]` task wording in `tasks.md` is ambiguous.
+    - Never dump entire directories (`src/`, `assets/`), run exploratory `wc -l` across untouched files, or read test/render files unrelated to the active task.
 - **Meaningful Assertions:** Every `#[test]` function MUST contain at least one explicit assertion (`assert!`, `assert_eq!`, `assert_ne!`, or `matches!`) verifying return values or state changes. Tests that only call functions without asserting outcomes are forbidden.
 - **Test Integrity & Anti-Cheating Rule (Strict):**
     - **NEVER** weaken, bypass, or alter game logic/invariants in production code (`src/core/`, `src/data/`) merely to make a failing test pass.
@@ -82,18 +83,18 @@ This project strictly enforces **Functional Core, Imperative Shell** (not Hexago
 - **Strict Comment Ban (Public Rustdocs Only):** Regular line (`//`) and block (`/* */`) comments are **STRICTLY FORBIDDEN** everywhere — inside function bodies, on private items, and in `*_tests.rs` files. The **ONLY** allowed comments are single-line Rust doc comments (`///` or `//!`) placed exclusively on `pub` items (`pub fn`, `pub struct`, `pub enum`, `pub mod`, `pub const`). Never add `///` to private items, struct fields of non-public types, or test functions; avoid multi-paragraph doc comments that inflate line counts.
 - **Idiomatic Rust:** Use pattern matching (`match`, `if let`), `Option`/`Result` combinators (`?`, `map`, `and_then`), iterators over manual index loops, and `#[derive(Debug, Clone, PartialEq)]` on domain types.
 - **Rust 2024 Idioms (from rust-skills - apply when relevant):**
-    - Use `let` chains in `if` / `while` (`if let Some(x) = a && x > 0`) instead of nested matches.
-    - Use `#[unsafe(...)]` for unsafe attributes (ex: `#[unsafe(no_mangle)]`) and `unsafe extern` blocks. Never use old `#[no_mangle]` / `extern` without `unsafe`.
-    - Prefer `LazyLock` / `OnceLock` over `lazy_static` / `once_cell`.
-    - Accept slices (`&str`, `&[T]`) instead of `&String` / `&Vec<T>` in function parameters.
-    - Prefer iterator chains (`.iter().filter_map(...)`) over manual index loops when clearer.
+  - Use `let` chains in `if` / `while` (`if let Some(x) = a && x > 0`) instead of nested matches.
+  - Use `#[unsafe(...)]` for unsafe attributes (ex: `#[unsafe(no_mangle)]`) and `unsafe extern` blocks. Never use old `#[no_mangle]` / `extern` without `unsafe`.
+  - Prefer `LazyLock` / `OnceLock` over `lazy_static` / `once_cell`.
+  - Accept slices (`&str`, `&[T]`) instead of `&String` / `&Vec<T>` in function parameters.
+  - Prefer iterator chains (`.iter().filter_map(...)`) over manual index loops when clearer.
 - **Zero Clippy Warnings:** Keep code strictly compliant with `cargo clippy`.
 - **YAGNI & KISS (Concrete Limits):**
-    - Implement only what the current `spec.md` asks for — no speculative bounds, future-proofing, or extra config knobs.
-    - Plain `struct`s, `enum`s, and free functions first; no `trait`, generics, custom lifetimes, builder pattern, or `Rc<RefCell<>>`.
-    - Avoid trivial single-use wrappers; extracting a helper is fine to keep `tick()` readable or stay under 200 lines.
-    - No wrapper `struct` or `type` alias around a single primitive (`u32`, `i32`, `f32`) unless `spec.md` names it.
-    - Do not widen integers (`u64`/`i64`) or add caps just to guard constants or small map sizes; use `.saturating_*()` directly.
+  - Implement only what the current `spec.md` asks for — no speculative bounds, future-proofing, or extra config knobs.
+  - Plain `struct`s, `enum`s, and free functions first; no `trait`, generics, custom lifetimes, builder pattern, or `Rc<RefCell<>>`.
+  - Avoid trivial single-use wrappers; extracting a helper is fine to keep `tick()` readable or stay under 200 lines.
+  - No wrapper `struct` or `type` alias around a single primitive (`u32`, `i32`, `f32`) unless `spec.md` names it.
+  - Do not widen integers (`u64`/`i64`) or add caps just to guard constants or small map sizes; use `.saturating_*()` directly.
 - **Safe Error Handling (Zero Exceptions):** **NEVER** use `.unwrap()` or `.expect()` in production code (`src/core/`, `src/data/`, `src/platform/`, excluding `*_tests.rs`). Replace `.try_into().unwrap()` with `.unwrap_or(...)`, `.saturating_*()`, or `.min(...) as T`.
 
 ## 5. Macroquad & Bug Isolation Rules

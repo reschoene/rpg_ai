@@ -6,17 +6,9 @@ pub struct SpawnPoint {
     pub y: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
-pub struct MapData {
-    pub width: u32,
-    pub height: u32,
-    pub spawn: SpawnPoint,
-    pub grid: Vec<u8>,
-}
-
 /// Parse e valida string JSON em MapData.
 /// Valida: width > 0, height > 0, count == width × height, tiles em 0..=8, spawn dentro bounds em tile caminhável.
-pub fn parse_map(raw: &str) -> Result<MapData, String> {
+pub fn parse_map(raw: &str) -> Result<MapDataWithPortals, String> {
     let map: serde_json::Value = serde_json::from_str(raw)
         .map_err(|e| format!("Failed to deserialize JSON: {}", e))?;
 
@@ -99,7 +91,8 @@ pub fn parse_map(raw: &str) -> Result<MapData, String> {
         ));
     }
 
-    Ok(MapData {
+    Ok(MapDataWithPortals {
+        name: "unknown".to_string(),
         width,
         height,
         spawn: SpawnPoint {
@@ -107,5 +100,13 @@ pub fn parse_map(raw: &str) -> Result<MapData, String> {
             y: spawn_y,
         },
         grid,
+        portals: Vec::new(),
     })
 }
+
+#[path = "map/map_portals.rs"]
+pub mod map_portals;
+
+pub use map_portals::{
+    MapDataWithPortals, parse_map_index, parse_map_with_portals, PortalData,
+};
