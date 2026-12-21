@@ -1,4 +1,4 @@
-use crate::core::{grid::collision::Player, grid::coords::TILE_SIZE, grid::tile_grid::TileGrid};
+use crate::core::{grid::collision::Player, grid::coords::TILE_SIZE, grid::tile_grid::TileGrid, portal};
 use crate::platform::camera::create_following_camera;
 use crate::platform::sprites::SpriteAtlas;
 use macroquad::prelude::*;
@@ -20,7 +20,6 @@ pub fn draw_world(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) 
         }
     }
 
-    // Sombra de contato sob os pés do jogador
     draw_ellipse(
         player.x as f32 * RENDER_SCALE + 16.0,
         player.y as f32 * RENDER_SCALE + 22.0,
@@ -69,11 +68,24 @@ pub fn draw_damage_popup(text: &str) {
     }
 }
 
-pub fn draw_ui(_player: &Player) {
-    // Reservado para a futura HUD
+pub fn draw_error_popup(msg: &str) {
+    if !msg.is_empty() {
+        let font_size = 14.0;
+        let color = Color::from_rgba(255, 50, 50, 255);
+        draw_text(msg, -font_size / 2.0, -font_size * 1.5, font_size, color);
+    }
 }
 
-pub fn draw(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas) {
+pub fn draw_ui(_player: &Player) {}
+
+pub fn draw(world: &TileGrid, player: &Player, sprites: &mut SpriteAtlas, portal_system: &portal::PortalSystem, error_popup: Option<&str>) {
     draw_world(world, player, sprites);
+    if portal_system.fade_alpha > 0.0 {
+        let fade_color = Color::from_rgba(0, 0, 0, (portal_system.fade_alpha * 255.0) as u8);
+        clear_background(fade_color);
+    }
+    if let Some(msg) = error_popup {
+        draw_error_popup(msg);
+    }
     draw_ui(player);
 }

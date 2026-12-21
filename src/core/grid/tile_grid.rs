@@ -173,6 +173,6 @@ impl TileGrid {
 }
 
 
-#[cfg(test)]
+#[cfg(test)] #[allow(clippy::unwrap_used)] #[allow(clippy::expect_used)]
 #[path = "world_tests.rs"]
 mod world_tests;

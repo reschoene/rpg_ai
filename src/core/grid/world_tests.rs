@@ -36,7 +36,7 @@ mod tests {
 
         assert_eq!(world1.tiles.len(), world2.tiles.len());
         for (i, t1) in world1.tiles.iter().enumerate() {
-            assert_eq!(*t1, *world2.tiles.get(i).unwrap());
+            assert_eq!(*t1, *world2.tiles.get(i).unwrap_or(&Tile::empty()));
         }
     }
 

@@ -16,7 +16,7 @@
 - [ ] Criar `src/core/portal_tests.rs` testando máquina de estados do fade, bloqueio de movimento e anti-loop espacial
 
 ## Grupo 4: Integração no `WorldState` (`src/core/world.rs` e `tick_logic.rs`)
-- [ ] Extrair lógica de `tick()` para `src/core/world/tick_logic.rs` para manter `src/core/world.rs` abaixo de 200 linhas
+- [x] Extrair lógica de `tick()` para `src/core/world/tick_logic.rs` para manter `src/core/world.rs` abaixo de 200 linhas
 - [ ] Integrar `PortalSystem`, `error_popup`, `from_map_data_with_portals()`, `apply_map_transition()` e `set_error_popup()` em `src/core/world.rs`
 - [ ] Adicionar testes de integração em `src/core/world_tests.rs` para disparo de portal, transição de coordenadas e recuperação de erro
 

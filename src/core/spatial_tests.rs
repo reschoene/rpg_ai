@@ -20,7 +20,7 @@ mod tests {
             h: 16.0,
         };
         let result = system.tick(0.016, hitbox);
-        assert_eq!(system.can_trigger, true);
+        assert!(system.can_trigger);
         assert!(result.is_none());
     }
 
@@ -99,7 +99,7 @@ mod tests {
             h: 9.0,
         };
         system.tick(0.016, far_hitbox);
-        assert_eq!(system.can_trigger, true);
+        assert!(system.can_trigger);
     }
 
     #[test]

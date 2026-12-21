@@ -10,7 +10,7 @@ pub struct PortalData {
     pub target_y: i32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 pub struct MapDataWithPortals {
     pub name: String,
     pub width: u32,

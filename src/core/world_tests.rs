@@ -4,6 +4,7 @@ mod tests {
     use crate::core::event::GameEvent;
 
     use crate::core::world::WorldState;
+    use serde_json;
 
     #[test]
     fn test_world_state_new() {
@@ -165,7 +166,7 @@ mod tests {
     #[test]
     fn test_tick_movement_blocked_by_wall() {
         let map_json = r#"{"width":5,"height":3,"spawn":{"x":2,"y":1},"grid":[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0]}"#;
-        let mut state = WorldState::with_map(map_json).unwrap();
+        let mut state = WorldState::with_map(map_json).unwrap_or_else(|e| panic!("Failed to load map: {}", e));
 
         let events = state.tick(0.016, &[Command::MoveNorth]);
 
@@ -173,5 +174,59 @@ mod tests {
         matches!(events[0], GameEvent::MovementBlocked);
     }
 
-}
+    #[test]
+    fn test_apply_map_transition_updates_grid_and_player() {
+        let map_json = r#"{"width":5,"height":3,"spawn":{"x":2,"y":1},"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}"#;
+        let mut state = WorldState::with_map(map_json).unwrap();
+        let target_map_json = r#"{"width":6,"height":4,"spawn":{"x":2,"y":2},"grid":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0],"name":"test_map","portals":[]}"#;
 
+        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap());
+
+        assert_eq!(state.grid.width_tiles, 6);
+        assert_eq!(state.grid.height_tiles, 4);
+        assert_eq!(state.player.x, 32);
+        assert_eq!(state.player.y, 32);
+    }
+
+    #[test]
+    fn test_apply_map_transition_updates_portals() {
+        let map_json = r#"{"width":6,"height":4,"spawn":{"x":2,"y":2},"grid":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0],"name":"test_map","portals":[]}"#;
+        let mut state = WorldState::with_map(map_json).unwrap();
+        let target_map_json_str = r#"{"width":5,"height":3,"spawn":{"x":2,"y":2},"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"test_map","portals":[{"x":2,"y":2,"target_map_id":1,"target_x":3,"target_y":2}]}"#;
+
+        state.apply_map_transition(serde_json::from_str(target_map_json_str).unwrap());
+
+        assert_eq!(state.portals.portals.len(), 1);
+        assert_eq!(state.portals.portals[0].target_map_id, 1);
+        assert_eq!(state.portals.portals[0].target_x, 3);
+        assert_eq!(state.portals.portals[0].target_y, 2);
+    }
+
+    #[test]
+    fn test_set_error_popup_displays_message() {
+        let state = WorldState::new(vec![]);
+        let mut state = state;
+        state.set_error_popup(String::from("Test error message"));
+
+        assert_eq!(state.get_error_popup(), Some("Test error message"));
+        assert!(state.is_error_popup_active());
+    }
+
+    #[test]
+    fn test_error_popup_expires() {
+        let mut state = WorldState::new(vec![]);
+        state.set_error_popup(String::from("Temporary error"));
+        state.elapsed_time += 4.0;
+
+        assert_eq!(state.get_error_popup(), None);
+        assert!(!state.is_error_popup_active());
+    }
+
+    #[test]
+    fn test_new_world_has_no_error_popup() {
+        let state = WorldState::new(vec![]);
+        assert_eq!(state.get_error_popup(), None);
+        assert!(!state.is_error_popup_active());
+    }
+
+}

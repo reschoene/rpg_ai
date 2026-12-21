@@ -93,6 +93,6 @@ impl Player {
     }
 }
 
-#[cfg(test)]
+#[cfg(test)] #[allow(clippy::unwrap_used)] #[allow(clippy::expect_used)]
 #[path = "collision_tests.rs"]
 mod collision_tests;
