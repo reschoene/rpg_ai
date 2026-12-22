@@ -1,10 +1,14 @@
 #[cfg(test)]
 mod tests {
     use crate::data::tiles::{TileDef, load_tile_defs};
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    static TEST_COUNTER: AtomicU32 = AtomicU32::new(0);
 
     fn create_temp_json(content: &str) -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
         let temp_dir = std::env::temp_dir();
-        let filename = format!("rpg_ai_tiles_test_{}.json", std::process::id());
+        let counter = TEST_COUNTER.fetch_add(1, Ordering::SeqCst);
+        let filename = format!("rpg_ai_tiles_test_{}_{}.json", std::process::id(), counter);
         let path = temp_dir.join(filename);
 
         std::fs::write(&path, content)?;

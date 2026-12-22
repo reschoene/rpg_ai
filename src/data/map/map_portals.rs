@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use crate::data::map::SpawnPoint;
 
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Default)]
 pub struct PortalData {
     pub x: i32,
     pub y: i32,
@@ -10,7 +10,7 @@ pub struct PortalData {
     pub target_y: i32,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
 pub struct MapDataWithPortals {
     pub name: String,
     pub width: u32,
