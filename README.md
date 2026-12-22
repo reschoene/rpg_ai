@@ -45,7 +45,7 @@ O projeto adota o padrão **Functional Core, Imperative Shell** (também conheci
 * **Serialização & RNG:** `serde`, `serde_json`, `rand` e `rand_chacha`
 * **Qualidade, Linter & Cobertura:** `cargo clippy --all-targets -- -D warnings`, `cargo test` e `cargo-llvm-cov` (meta >= 90% em `core/` e `data/`)
 * **Workflow SDD:** [OpenSpec](https://openspec.dev) (`proposal` → `specs` → `design` → `tasks` → `archive`)
-* **Agente & LLM Local:** [OpenCode](https://opencode.ai) + [Ollama](https://ollama.com) (`jackod-coder-96k` / `JackOD-9B-Coder` modo texto, contexto `96K`, reserva `qwen3.5:9b`)
+* **Agente & LLM Local:** [OpenCode](https://opencode.ai) + [Ollama](https://ollama.com) (`jackod-coder-64k` / `JackOD-9B-Coder` modo texto, contexto `64K`, reserva `qwen3.5:9b`)
 
 ---
 

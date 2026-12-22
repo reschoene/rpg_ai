@@ -1,5 +1,6 @@
 /// Sistema de portais com máquina de estados de fade e anti-loop espacial.
 use super::grid::collision::Rect;
+use super::grid::coords::TILE_SIZE;
 
 pub const FADE_DURATION: f32 = 0.2;
 
@@ -61,57 +62,30 @@ impl PortalSystem {
     }
 
     pub fn is_blocking_movement(&self) -> bool {
-        self.fade_state != FadeState::Idle
+        self.fade_state == FadeState::FadingIn
     }
 
     pub fn tick(&mut self, dt: f32, player_hitbox: Rect) -> Option<PendingPortal> {
         match self.fade_state {
             FadeState::FadingOut => {
-                let mut still_in = false;
+                let mut blocked = false;
                 for portal in &self.portals {
                     if player_hitbox.intersects(&Rect {
-                        x: portal.x as f32,
-                        y: portal.y as f32,
-                        w: 1.0,
-                        h: 1.0,
+                        x: (portal.x * TILE_SIZE) as f32,
+                        y: (portal.y * TILE_SIZE) as f32,
+                        w: TILE_SIZE as f32,
+                        h: TILE_SIZE as f32,
                     }) {
-                        still_in = true;
+                        blocked = true;
                         break;
                     }
                 }
-                if still_in {
-                    self.fade_alpha = (self.fade_alpha + dt / FADE_DURATION).min(1.0);
-                    if self.fade_alpha >= 1.0 {
-                        return self.pending.take();
-                    }
-                    return None;
+                if !blocked {
+                    self.can_trigger = true;
                 }
-                self.fade_state = FadeState::FadingIn;
-                self.fade_alpha = 1.0;
-                self.can_trigger = true;
-                self.pending = None;
-                let mut triggered = false;
-                for portal in &self.portals {
-                    if player_hitbox.intersects(&Rect {
-                        x: portal.x as f32,
-                        y: portal.y as f32,
-                        w: 1.0,
-                        h: 1.0,
-                    }) {
-                        triggered = true;
-                        break;
-                    }
-                }
-                if triggered {
-                    self.fade_state = FadeState::FadingOut;
-                    self.fade_alpha = (dt / FADE_DURATION).min(1.0);
-                } else {
-                    self.fade_alpha = (self.fade_alpha - dt / FADE_DURATION).max(0.0);
-                    if self.fade_alpha <= 0.0 {
-                        self.fade_state = FadeState::Idle;
-                        self.fade_alpha = 0.0;
-                        return None;
-                    }
+                self.fade_alpha = (self.fade_alpha + dt / FADE_DURATION).min(1.0);
+                if self.fade_alpha >= 1.0 {
+                    return self.pending.take();
                 }
                 None
             }
@@ -119,10 +93,10 @@ impl PortalSystem {
                 let mut triggered = false;
                 for portal in &self.portals {
                     if player_hitbox.intersects(&Rect {
-                        x: portal.x as f32,
-                        y: portal.y as f32,
-                        w: 1.0,
-                        h: 1.0,
+                        x: (portal.x * TILE_SIZE) as f32,
+                        y: (portal.y * TILE_SIZE) as f32,
+                        w: TILE_SIZE as f32,
+                        h: TILE_SIZE as f32,
                     }) {
                         triggered = true;
                         break;
@@ -153,10 +127,10 @@ impl PortalSystem {
                 let mut triggered = false;
                 for portal in &self.portals {
                     if player_hitbox.intersects(&Rect {
-                        x: portal.x as f32,
-                        y: portal.y as f32,
-                        w: 1.0,
-                        h: 1.0,
+                        x: (portal.x * TILE_SIZE) as f32,
+                        y: (portal.y * TILE_SIZE) as f32,
+                        w: TILE_SIZE as f32,
+                        h: TILE_SIZE as f32,
                     }) {
                         triggered = true;
                         break;

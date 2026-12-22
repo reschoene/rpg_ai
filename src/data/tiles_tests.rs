@@ -1,3 +1,4 @@
+#[cfg(test)]
 mod tests {
     use crate::data::tiles::{TileDef, load_tile_defs};
 
@@ -180,5 +181,17 @@ mod tests {
         }
     }
 
-}
+    #[test]
+    fn test_load_tile_defs_invalid_json() {
+        let invalid_json = r#"[{"kind": "floor"}"#;
 
+        match create_temp_json(invalid_json) {
+            Ok(temp_path) => {
+                let result = load_tile_defs(&temp_path.to_string_lossy());
+                assert!(result.is_err());
+            },
+            Err(e) => panic!("Failed to create temp file: {}", e),
+        }
+    }
+
+}

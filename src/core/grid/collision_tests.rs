@@ -71,7 +71,7 @@ mod tests {
 
         let mut player = Player::new(80, 80, Direction::South);
         assert!(!player.try_move_dir(&world, Direction::North));
-        assert_eq!(player.direction, Direction::North); // Mantém direção original quando movimento falha
+        assert_eq!(player.direction, Direction::North);
     }
 
     #[test]
@@ -90,7 +90,7 @@ mod tests {
 
         let mut player = Player::new(80, 80, Direction::North);
         assert!(!player.try_move_dir(&world, Direction::South));
-        assert_eq!(player.direction, Direction::South); // Tenta mover South, direção muda para South mesmo falhando
+        assert_eq!(player.direction, Direction::South);
     }
 
     #[test]
@@ -109,7 +109,7 @@ mod tests {
 
         let mut player = Player::new(64, 80, Direction::West);
         assert!(!player.try_move_dir(&world, Direction::East));
-        assert_eq!(player.direction, Direction::East); // Tenta mover East, direção muda para East mesmo falhando
+        assert_eq!(player.direction, Direction::East);
     }
 
     #[test]
@@ -128,7 +128,7 @@ mod tests {
 
         let mut player = Player::new(96, 80, Direction::East);
         assert!(!player.try_move_dir(&world, Direction::West));
-        assert_eq!(player.direction, Direction::West); // Tenta mover West, direção muda para West mesmo falhando
+        assert_eq!(player.direction, Direction::West);
     }
 
 }

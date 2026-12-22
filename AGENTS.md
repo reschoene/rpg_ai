@@ -9,7 +9,7 @@
 - **Skill location:** Global skill installed at `~/.agents/skills/rust-skills` (available as `@rust-skills`). Do NOT reinstall per-project.
 - **When NOT to load (Default):** Do **NOT** load `rust-skills` automatically at the start of `/openspec-apply-change`, during spec/plan/tasks phases, or when running validation/test commands. Section 4 of this file already embeds the core Rust 2024 idioms.
 - **When to load (Exception only):** Load `rust-skills` ONLY if you hit an unfamiliar Rust 2024 compiler/clippy error or complex ownership/lifetime issue that Section 4 does not cover.
-- **Token budget - CRITICAL for 9B / 96k context:** The `SKILL.md` of `rust-skills` is ~10k tokens. If loaded, read **AT MOST 1 file** from `rules/` for the specific issue. Never read `async/`, `ffi/`, `macros/`, `unsafe-advanced/`, or `tokio/` references (this project is sync, single-loop Macroquad).
+- **Token budget - CRITICAL for 9B / 64k context:** The `SKILL.md` of `rust-skills` is ~10k tokens. If loaded, read **AT MOST 1 file** from `rules/` for the specific issue. Never read `async/`, `ffi/`, `macros/`, `unsafe-advanced/`, or `tokio/` references (this project is sync, single-loop Macroquad).
 - **Conflict resolution - PROJECT WINS:** If `rust-skills` suggests something that conflicts with this AGENTS.md, **THIS AGENTS.md WINS, always**:
     - Skill says use `thiserror` / `anyhow` -> IGNORE. Use plain `Result` + `?`, no extra error crates.
     - Skill says use `trait`, generics, builder, `Rc<RefCell>` -> IGNORE. See Section 4 YAGNI: plain structs / enums / free functions first.
@@ -43,7 +43,7 @@
     `#[cfg(test)] #[path = "<module>_tests.rs"] mod <module>_tests;`
 - **Auto-Split Rule:** If editing a file would push it over its line limit (200 lines for production, 250 lines for tests), keep `<module>.rs` as the parent module with `pub use` re-exports and move cohesive pieces into `<module>/<part>.rs` (do not create a parallel `mod.rs`) BEFORE adding new code.
 - **Data-Driven Design:** Never hardcode item lists, enemy stats, skill definitions, loot tables, or map layouts in `.rs` files. Store them in `assets/data/*.json` (`tiles.json` defines IDs `0..=8` with `kind`, `is_wall`, `sprite_index`) and deserialize with `serde`.
-- **Minimal Context Reads (CRITICAL for 9B / 96k context):**
+- **Minimal Context Reads (CRITICAL for 9B / 64k context):**
     - Only read the specific module file(s) required for the **current unchecked `[ ]` item** in `tasks.md`.
     - When resuming an OpenSpec change with already-completed `[x]` tasks, **DO NOT** read files belonging to completed `[x]` tasks, and **DO NOT** read `design.md` or `spec.md` unless the current `[ ]` task wording in `tasks.md` is ambiguous.
     - Never dump entire directories (`src/`, `assets/`), run exploratory `wc -l` across untouched files, or read test/render files unrelated to the active task.

@@ -1,2 +1,7 @@
-#[allow(clippy::unwrap_used)] #[allow(clippy::expect_used)] mod fade_tests;
-#[allow(clippy::unwrap_used)] #[allow(clippy::expect_used)] mod spatial_tests;
+#[cfg(test)]
+#[path = "fade_tests.rs"]
+mod fade_tests;
+
+#[cfg(test)]
+#[path = "spatial_tests.rs"]
+mod spatial_tests;

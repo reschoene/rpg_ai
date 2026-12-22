@@ -35,8 +35,8 @@ mod tests {
         }];
         let mut system = PortalSystem::new(portals);
         let hitbox = Rect {
-            x: 10.0,
-            y: 10.0,
+            x: 160.0,
+            y: 160.0,
             w: 16.0,
             h: 16.0,
         };
@@ -59,8 +59,8 @@ mod tests {
         }];
         let mut system = PortalSystem::new(portals);
         let hitbox = Rect {
-            x: 10.0,
-            y: 10.0,
+            x: 160.0,
+            y: 160.0,
             w: 16.0,
             h: 16.0,
         };
@@ -84,8 +84,8 @@ mod tests {
         let mut system = PortalSystem::new(portals);
         system.start_fade_in();
         let hitbox = Rect {
-            x: 10.0,
-            y: 10.0,
+            x: 160.0,
+            y: 160.0,
             w: 16.0,
             h: 16.0,
         };
@@ -93,10 +93,10 @@ mod tests {
         assert_eq!(system.fade_state, FadeState::FadingOut);
         assert!(!system.can_trigger);
         let far_hitbox = Rect {
-            x: 0.0,
-            y: 0.0,
-            w: 9.0,
-            h: 9.0,
+            x: 100.0,
+            y: 100.0,
+            w: 16.0,
+            h: 16.0,
         };
         system.tick(0.016, far_hitbox);
         assert!(system.can_trigger);
@@ -114,15 +114,13 @@ mod tests {
         let mut system = PortalSystem::new(portals);
         system.start_fade_in();
         let hitbox = Rect {
-            x: 10.0,
-            y: 10.0,
+            x: 160.0,
+            y: 160.0,
             w: 16.0,
             h: 16.0,
         };
-        // First tick transitions to FadingOut
         system.tick(0.016, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingOut);
-        // Complete the fade-out - now returns pending with target coordinates
         let pending = system.tick(0.2, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingOut);
         assert_eq!(system.fade_alpha, 1.0);

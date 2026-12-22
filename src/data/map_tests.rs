@@ -262,4 +262,12 @@ mod tests {
         assert!(result.is_err());
     }
 
+    #[test]
+    fn test_parse_map_index_whitespace_path() {
+        let json = r#"{"0":"   }"#;
+        let result = parse_map_index(json);
+
+        assert!(result.is_err());
+    }
+
 }
