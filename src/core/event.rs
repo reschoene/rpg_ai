@@ -1,5 +1,7 @@
 /// Eventos emitidos durante a simulação contínua `WorldState::tick()`.
-#[derive(Debug, Clone, PartialEq)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum GameEvent {
     PlayerMoved { x: i32, y: i32 },
     MovementBlocked,

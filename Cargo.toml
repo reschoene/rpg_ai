@@ -2,6 +2,7 @@
 name = "rpg_ai"
 version = "0.1.0"
 edition = "2024"
+default-run = "rpg_ai"
 
 [dependencies]
 macroquad = "0.4.14"
@@ -22,3 +23,11 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 3
+
+[features]
+dev-tools = []
+
+[[bin]]
+name = "simulate"
+path = "src/bin/simulate.rs"
+required-features = ["dev-tools"]

@@ -1,5 +1,10 @@
-mod tick_logic;
-mod world_build;
+pub mod tick_logic;
+pub mod world_build;
+pub mod invariants;
+
+#[cfg(test)]
+#[path = "world/invariants_tests.rs"]
+mod invariants_tests;
 
 use super::rng::SeededRng;
 use crate::core::command::Command;
@@ -60,6 +65,10 @@ impl WorldState {
     pub fn is_error_popup_active(&self) -> bool {
         world_build::is_error_popup_active(self)
     }
+
+pub fn check_invariants(&self) -> Vec<invariants::InvariantViolation> {
+    invariants::check_invariants(self)
+}
 
     pub fn tick(&mut self, dt: f32, commands: &[Command]) -> Vec<GameEvent> {
         self.elapsed_time += dt;

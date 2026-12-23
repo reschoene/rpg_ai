@@ -1,4 +1,5 @@
 /// Sistema de portais com máquina de estados de fade e anti-loop espacial.
+use serde::{Deserialize, Serialize};
 use super::grid::collision::Rect;
 use super::grid::coords::TILE_SIZE;
 
@@ -13,7 +14,7 @@ pub struct Portal {
     pub target_y: i32,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum FadeState {
     Idle,
     FadingOut,
