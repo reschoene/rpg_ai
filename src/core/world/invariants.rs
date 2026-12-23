@@ -104,11 +104,8 @@ fn check_portal_anti_loop_safe(world: &crate::core::world::WorldState) -> bool {
     if !world.portals.can_trigger {
         return true;
     }
-    // FadingOut com can_trigger=true é anti-loop: o player pode re-trigger o mesmo
-    // portal enquanto a transição ainda está em andamento.
     if world.portals.fade_state == crate::core::portal::FadeState::FadingOut {
         return false;
     }
-    // Idle com can_trigger=true é o comportamento normal (não é anti-loop).
     true
 }

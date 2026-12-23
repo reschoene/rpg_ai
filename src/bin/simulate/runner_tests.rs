@@ -132,12 +132,8 @@ fn window_sliding_expires_old_transition() {
     assert_eq!(tracker.record_and_check(2), Some("MapBounceLoopDetected: 3 map transitions in 5 frames".to_string()));
     assert_eq!(tracker.record_and_check(3), Some("MapBounceLoopDetected: 4 map transitions in 5 frames".to_string()));
     assert_eq!(tracker.record_and_check(4), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    // Frame 5: deque=[0,1,2,3,4,5], remove 0 -> [1,2,3,4,5], len=5, Some(5)
     assert_eq!(tracker.record_and_check(5), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    // Frame 6: deque=[1,2,3,4,5,6], remove 1 -> [2,3,4,5,6], len=5, Some(5)
     assert_eq!(tracker.record_and_check(6), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    // Frame 7: deque=[2,3,4,5,6,7], remove 2 -> [3,4,5,6,7], len=5, Some(5)
     assert_eq!(tracker.record_and_check(7), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    // Frame 8: deque=[3,4,5,6,7,8], remove 3 -> [4,5,6,7,8], len=5, Some(5)
     assert_eq!(tracker.record_and_check(8), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
 }
