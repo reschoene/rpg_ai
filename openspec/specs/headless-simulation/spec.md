@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Define a deterministic, GUI-free simulation and debugging capability that allows AI agents to reproduce, bisect, and diagnose gameplay, physics, portal, and RNG bugs via JSON scenarios and JSONL frame traces. The simulation must strictly follow the existing Imperative Shell loop from `src/main.rs`, keep `src/core/` pure (no `macroquad`, no file I/O), and emit structured traces for analysis.
+Define uma capacidade de simulação determinística, sem GUI, que permite agentes de IA reproduzir, bissecar e diagnosticar bugs de gameplay, física, portal e RNG via cenários JSON e traces JSONL. A simulação deve seguir estritamente o loop Imperative Shell existente de `src/main.rs`, manter `src/core/` puro (sem `macroquad`, sem I/O de arquivo) e emitir traces estruturados para análise.
 
 ## Requirements
 
-### Requirement: CLI simulates world state with deterministic seed and inputs
+### Requirement: CLI simula estado do mundo com seed determinístico e inputs
 
-O binário `simulate` em `src/bin/simulate.rs` **SHALL** fornecer uma interface de linha de comando:
+O binário `simulate` em `src/bin/simulate.rs` **SHALL** prover uma interface de linha de comando:
 
-- `cargo run --features dev-tools --bin simulate -- <scenario.json>` (outputs JSONL to stdout).
+- `cargo run --features dev-tools --bin simulate -- <scenario.json>` (outputs JSONL para stdout).
 - **SHALL** ler o cenário JSON contendo `seed: u64` (usa `SeededRng::from_seed`), `initial_map_id: u8`, `player_pos: Option<(f32, f32)>`, `max_frames: u32`, `dt: f32` (padrão `0.016`), e `inputs: Vec<{ start_frame, end_frame, commands: Vec<String> }>`.
 - **SHALL** carregar `assets/data/maps.json` e `assets/data/tiles.json` via `data::map::parse_map_index` e `data::tiles::load_tile_defs`, replicando exatamente o setup inicial de `src/main.rs`.
 - **SHALL** inicializar `WorldState` com o mapa inicial (`initial_map_id: 0` se não especificado), `SeededRng::from_seed(seed)`, e player na posição padrão se `player_pos` for `None`.
@@ -26,7 +26,7 @@ O binário `simulate` em `src/bin/simulate.rs` **SHALL** fornecer uma interface 
 - **WHEN** o cenário JSON contém `inputs: [{ start_frame: 0, end_frame: 10, commands: ["move_up"] }]` e o player está em um tile adjacente a uma parede.
 - **THEN** o simulador aplica `move_up` por frame, bloqueando o movimento quando colide contra paredes, e emite um trace JSON por frame com a posição atual do player.
 
-### Requirement: JSONL trace emits one line per frame with structured state
+### Requirement: JSONL trace emite uma linha por frame com estado estruturado
 
 O simulador **SHALL** emitir exatamente uma linha JSON por frame para stdout, seguindo o formato:
 
@@ -43,7 +43,7 @@ O simulador **SHALL** emitir exatamente uma linha JSON por frame para stdout, se
 - **WHEN** o player entra em um portal e `FadeState` muda para `FadingOut`.
 - **THEN** as linhas de trace emitidas durante o fade têm `portal_blocking: true` e `player_dir: "none"` enquanto o movimento está bloqueado.
 
-### Requirement: Simulation detects rapid map-bounce loops as invariant violation
+### Requirement: Simulação detecta loops de bounce de mapa como violação de invariância
 
 O simulador **SHALL** detectar loops de bounce de mapa (>= 2 transições de mapa dentro de 5 frames consecutivos) e registrar como violação de invariância em nível de simulação:
 
@@ -56,7 +56,7 @@ O simulador **SHALL** detectar loops de bounce de mapa (>= 2 transições de map
 - **WHEN** o player atravessa 3 portais consecutivos em 4 frames (mapa 0 -> 1 -> 0 -> 1).
 - **THEN** frames 2 e 3 (após a segunda transição) emitem `violations: ["MapBounceLoopDetected"]` no trace JSONL.
 
-### Requirement: Invariants module validates core state invariants
+### Requirement: Módulo invariants valida invariâncias de estado do core
 
 O módulo `src/core/world/invariants.rs` **SHALL** prover:
 
@@ -80,18 +80,14 @@ O módulo `src/core/world/invariants.rs` **SHALL** prover:
 - **WHEN** `elapsed_time` é negativo ou NaN (ex: via `dt` negativo ou estado corrompido).
 - **THEN** `check_invariants()` retorna uma violação de `WorldInvariant::TimeNonNegative` com `detail` descrevendo o valor inválido.
 
-### Requirement: Simulation binary does not pollute core with serialization
+### Requirement: Binário de simulação não polui o core com serialização
 
 Os DTOs de serialização (`SimulateScenario`, `FrameSnapshot`, `InvariantViolationSnapshot`) **SHALL** residir nos módulos do binário `src/bin/simulate.rs` (ou em um submodule `src/bin/simulate/serde.rs`), sem adicionar campos ou derives `serde` aos structs de `src/core/`.
 
 - **SHALL** usar `serde_json::to_string` para converter `FrameSnapshot` em JSON e `serde_json::from_str` para ler o cenário de entrada.
 - **SHALL** evitar `#[derive(Serialize, Deserialize)]` em structs de `src/core/`, mantendo o core livre de dependências de serialização direta.
 
-#### Scenario: Scenario JSON deserializes into simulation DTO
+#### Scenario: Scenario JSON deserializa em DTO de simulação
 
 - **WHEN** o cenário JSON contém `{"seed": 1, "initial_map_id": 0, "max_frames": 10, "dt": 0.016, "inputs": []}`.
 - **THEN** `serde_json::from_str::<SimulateScenario>(&json)` deserializa sem erro, criando um objeto de cenário pronto para simulação.
-
-## Capabilities
-
-- **headless-simulation**: defines the deterministic simulation capability with JSONL traces, invariants, and CLI interface.
