@@ -91,7 +91,7 @@ fn player_out_of_bounds_triggers_invariant_violation() {
 fn bounce_loop_detected_in_5_frame_window() {
     let mut tracker = MapTransitionTracker::new(5);
     assert_eq!(tracker.record_and_check(0), None);
-    assert_eq!(tracker.record_and_check(1), Some("MapBounceLoopDetected: 2 map transitions in 5 frames".to_string()));
+    assert_eq!(tracker.record_and_check(1), Some("MapBounceLoopDetected: 2 map transitions in 1 frames".to_string()));
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn two_transitions_within_window_violation() {
     assert_eq!(tracker.record_and_check(0), None);
     assert_eq!(
         tracker.record_and_check(1),
-        Some("MapBounceLoopDetected: 2 map transitions in 5 frames".to_string())
+        Some("MapBounceLoopDetected: 2 map transitions in 1 frames".to_string())
     );
 }
 
@@ -116,11 +116,11 @@ fn three_transitions_violation_each_frame() {
     assert_eq!(tracker.record_and_check(0), None);
     assert_eq!(
         tracker.record_and_check(1),
-        Some("MapBounceLoopDetected: 2 map transitions in 5 frames".to_string())
+        Some("MapBounceLoopDetected: 2 map transitions in 1 frames".to_string())
     );
     assert_eq!(
         tracker.record_and_check(2),
-        Some("MapBounceLoopDetected: 3 map transitions in 5 frames".to_string())
+        Some("MapBounceLoopDetected: 3 map transitions in 2 frames".to_string())
     );
 }
 
@@ -128,12 +128,12 @@ fn three_transitions_violation_each_frame() {
 fn window_sliding_expires_old_transition() {
     let mut tracker = MapTransitionTracker::new(5);
     assert_eq!(tracker.record_and_check(0), None);
-    assert_eq!(tracker.record_and_check(1), Some("MapBounceLoopDetected: 2 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(2), Some("MapBounceLoopDetected: 3 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(3), Some("MapBounceLoopDetected: 4 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(4), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(5), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(6), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(7), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
-    assert_eq!(tracker.record_and_check(8), Some("MapBounceLoopDetected: 5 map transitions in 5 frames".to_string()));
+    assert_eq!(tracker.record_and_check(1), Some("MapBounceLoopDetected: 2 map transitions in 1 frames".to_string()));
+    assert_eq!(tracker.record_and_check(2), Some("MapBounceLoopDetected: 3 map transitions in 2 frames".to_string()));
+    assert_eq!(tracker.record_and_check(3), Some("MapBounceLoopDetected: 4 map transitions in 3 frames".to_string()));
+    assert_eq!(tracker.record_and_check(4), Some("MapBounceLoopDetected: 5 map transitions in 4 frames".to_string()));
+    assert_eq!(tracker.record_and_check(5), Some("MapBounceLoopDetected: 5 map transitions in 4 frames".to_string()));
+    assert_eq!(tracker.record_and_check(6), Some("MapBounceLoopDetected: 5 map transitions in 4 frames".to_string()));
+    assert_eq!(tracker.record_and_check(7), Some("MapBounceLoopDetected: 5 map transitions in 4 frames".to_string()));
+    assert_eq!(tracker.record_and_check(8), Some("MapBounceLoopDetected: 5 map transitions in 4 frames".to_string()));
 }

@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "initial_map_id": 0,
+  "max_frames": 30,
+  "dt": 0.016,
+  "player_pos": [8.0, 8.0],
+  "inputs": [{"start_frame": 0, "end_frame": 30, "commands": ["right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right", "right"]}]
+}

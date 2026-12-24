@@ -8,11 +8,12 @@ pub fn run_simulation(
     scenario: &SimulateScenario,
     map_index: &HashMap<u8, String>,
 ) -> Result<Vec<FrameSnapshot>, String> {
-    let map_0_path = map_index.get(&0).ok_or("Map 0 not found")?;
-    let map_0_json = std::fs::read_to_string(map_0_path)
+    let initial_map_id = scenario.initial_map_id;
+    let initial_map_path = map_index.get(&initial_map_id).ok_or(format!("Map {} not found", initial_map_id))?;
+    let initial_map_json = std::fs::read_to_string(initial_map_path)
         .map_err(|e| format!("Failed to read initial map: {}", e))?;
 
-    let mut world = WorldState::with_map(&map_0_json)?;
+    let mut world = WorldState::with_map(&initial_map_json)?;
     let rng = SeededRng::from_seed(scenario.seed);
     world.rng = rng;
 
@@ -100,9 +101,7 @@ fn parse_commands(
     let mut commands = Vec::new();
     for batch in inputs {
         if current_frame >= batch.start_frame && current_frame <= batch.end_frame {
-            for cmd_str in &batch.commands {
-                commands.push(Command::from_string(cmd_str)?);
-            }
+            commands.push(Command::from_string(&batch.commands[0])?);
         }
     }
     Ok(commands)

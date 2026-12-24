@@ -80,13 +80,13 @@ pub fn check_invariants(&self) -> Vec<invariants::InvariantViolation> {
             h: TILE_SIZE as f32,
         };
 
+        let portal_event = tick_logic::tick_portal_system(&mut self.portals, portal_hitbox, dt);
+
         let events = if self.portals.is_blocking_movement() {
             vec![GameEvent::MovementBlocked]
         } else {
             tick_logic::tick_player_movement(&mut self.player, &self.grid, commands)
         };
-
-        let portal_event = tick_logic::tick_portal_system(&mut self.portals, portal_hitbox, dt);
 
         events
             .into_iter()

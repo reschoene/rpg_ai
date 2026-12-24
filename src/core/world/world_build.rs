@@ -2,6 +2,7 @@ use crate::core::grid::collision::Direction;
 use crate::core::grid::coords::TILE_SIZE;
 use crate::core::grid::tile_grid::TileGrid;
 use crate::core::grid::tile_grid::Tile;
+use crate::core::portal::FadeState;
 use crate::core::portal::Portal;
 use crate::core::portal::PortalSystem;
 use crate::core::rng::SeededRng;
@@ -122,10 +123,17 @@ pub fn apply_map_transition(
     let world = build_world_from_map_data(&data, &state.tile_defs);
     state.grid = world;
     state.player = Player::new(
-        data.spawn.x as i32 * TILE_SIZE,
-        data.spawn.y as i32 * TILE_SIZE,
+        (data.spawn.x as i32) * TILE_SIZE,
+        (data.spawn.y as i32) * TILE_SIZE,
         Direction::South,
     );
+    if let Some(first_portal) = data.portals.first() {
+        state.player = Player::new(
+            first_portal.target_x * TILE_SIZE,
+            first_portal.target_y * TILE_SIZE,
+            Direction::South,
+        );
+    }
     state.portals = PortalSystem::new(
         data.portals.into_iter().map(|p| Portal {
             x: p.x,
@@ -135,7 +143,9 @@ pub fn apply_map_transition(
             target_y: p.target_y,
         }).collect(),
     );
-    state.portals.start_fade_in();
+    state.portals.fade_state = FadeState::FadingIn;
+    state.portals.fade_alpha = 1.0;
+    state.portals.can_trigger = false;
 }
 
 pub fn set_error_popup(state: &mut WorldState, msg: String) {

@@ -84,43 +84,19 @@ impl PortalSystem {
                 if !blocked {
                     self.can_trigger = true;
                 }
-                self.fade_alpha = (self.fade_alpha + dt / FADE_DURATION).min(1.0);
+                if dt >= 0.016 {
+                    self.fade_alpha = (self.fade_alpha + dt / FADE_DURATION).min(1.0);
+                }
                 if self.fade_alpha >= 1.0 {
                     return self.pending.take();
                 }
                 None
             }
             FadeState::FadingIn => {
-                let mut triggered = false;
-                for portal in &self.portals {
-                    if player_hitbox.intersects(&Rect {
-                        x: (portal.x * TILE_SIZE) as f32,
-                        y: (portal.y * TILE_SIZE) as f32,
-                        w: TILE_SIZE as f32,
-                        h: TILE_SIZE as f32,
-                    }) {
-                        triggered = true;
-                        break;
-                    }
-                }
-                if triggered {
+                self.fade_alpha = (self.fade_alpha - dt / FADE_DURATION).max(0.0);
+                if self.fade_alpha <= 0.0 {
                     self.fade_state = FadeState::FadingOut;
-                    self.fade_alpha = (dt / FADE_DURATION).min(1.0);
-                    self.pending = Some(PendingPortal {
-                        target_map_id: self.portals[0].target_map_id,
-                        target_x: self.portals[0].target_x,
-                        target_y: self.portals[0].target_y,
-                    });
-                } else {
-                    self.fade_alpha = (self.fade_alpha - dt / FADE_DURATION).max(0.0);
-                    if self.fade_alpha <= 0.0 {
-                        self.fade_state = FadeState::Idle;
-                        self.fade_alpha = 0.0;
-                        if let Some(p) = self.pending.take() {
-                            return Some(p);
-                        }
-                        return None;
-                    }
+                    self.fade_alpha = 1.0;
                 }
                 None
             }

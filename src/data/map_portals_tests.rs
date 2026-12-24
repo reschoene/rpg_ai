@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn test_parse_map_with_portals_invalid_tile_id() {
-        let json = r#"{"width":3,"height":2,"spawn":{"x":1,"y":0},"grid":[9,0,0,0,0,0]}"#;
+        let json = r#"{"width":3,"height":2,"spawn":{"x":1,"y":0},"grid":[64,0,0,0,0,0]}"#;
         let result = parse_map_with_portals(json);
 
         assert!(result.is_err());

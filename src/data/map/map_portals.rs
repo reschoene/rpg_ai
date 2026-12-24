@@ -78,9 +78,9 @@ pub fn parse_map_with_portals(raw: &str) -> Result<MapDataWithPortals, String> {
             .as_u64()
             .ok_or_else(|| format!("Tile at index {} is not a valid non-negative integer", i))?;
 
-        if tile_id > 8 {
+        if tile_id > 63 {
             return Err(format!(
-                "Invalid tile ID {} at index {}. Only 0..=8 are allowed.",
+                "Invalid tile ID {} at index {}. Only 0..=63 are allowed.",
                 tile_id, i
             ));
         }
@@ -96,7 +96,7 @@ pub fn parse_map_with_portals(raw: &str) -> Result<MapDataWithPortals, String> {
 
     let spawn_idx = (spawn_y as usize) * (width as usize) + (spawn_x as usize);
     let spawn_tile = grid[spawn_idx];
-    let is_walkable_spawn = matches!(spawn_tile, 0 | 1 | 6 | 8);
+    let is_walkable_spawn = matches!(spawn_tile, 0 | 1 | 6 | 8 | 9);
     if !is_walkable_spawn {
         return Err(format!(
             "Spawn point ({}, {}) is on a blocked tile (ID {}) instead of walkable terrain",
@@ -139,7 +139,7 @@ pub fn parse_map_with_portals(raw: &str) -> Result<MapDataWithPortals, String> {
         }
         let portal_idx = (y as usize) * (width as usize) + (x as usize);
         let portal_tile = grid[portal_idx];
-        let is_walkable = matches!(portal_tile, 0 | 1 | 6 | 8);
+        let is_walkable = matches!(portal_tile, 0 | 1 | 6 | 8 | 9);
         if !is_walkable {
             return Err(format!(
                 "Portal {} at ({}, {}) is on a non-walkable tile (ID {})",
@@ -150,6 +150,12 @@ pub fn parse_map_with_portals(raw: &str) -> Result<MapDataWithPortals, String> {
             return Err(format!(
                 "Portal {} at ({}, {}) has negative target coordinates",
                 i, x, y
+            ));
+        }
+        if target_x >= width as i32 || target_y >= height as i32 {
+            return Err(format!(
+                "Portal {} at ({}, {}) has target coordinates outside the map bounds (width={}, height={})",
+                i, x, y, width, height
             ));
         }
         parsed_portals.push(PortalData {
