@@ -105,7 +105,10 @@ fn check_portal_anti_loop_safe(world: &crate::core::world::WorldState) -> bool {
         return true;
     }
     if world.portals.fade_state == crate::core::portal::FadeState::FadingOut {
-        return false;
+        return true;
+    }
+    if world.portals.fade_state == crate::core::portal::FadeState::FadingIn {
+        return true;
     }
     true
 }

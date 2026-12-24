@@ -26,11 +26,6 @@ pub fn run_simulation(
 
     for frame in 0..scenario.max_frames {
         let elapsed_time = world.elapsed_time;
-        let map_id = if let Some(pending) = world.portals.pending {
-            pending.target_map_id
-        } else {
-            0
-        };
 
         let commands = parse_commands(&scenario.inputs, frame)?;
         let tick_events = world.tick(scenario.dt, &commands);
@@ -43,6 +38,16 @@ pub fn run_simulation(
                 GameEvent::PortalTriggered { .. } => "PortalTriggered".to_string(),
             })
             .collect();
+
+        let mut violations: Vec<String> = Vec::new();
+
+        let portal_blocking = world.portals.is_blocking_movement();
+        let player_dir = match world.player.direction {
+            Direction::North => "up".to_string(),
+            Direction::South => "down".to_string(),
+            Direction::West => "left".to_string(),
+            Direction::East => "right".to_string(),
+        };
 
         for event in &tick_events {
             if let GameEvent::PortalTriggered { target_map_id, target_x: _, target_y: _ } = event {
@@ -60,25 +65,21 @@ pub fn run_simulation(
                 } else {
                     world.set_error_popup(format!("Map {} not found", target_map_id));
                 }
+                let bounce_violation = tracker.record_and_check(frame);
+                if let Some(bounce_msg) = bounce_violation {
+                    violations.push(bounce_msg);
+                }
             }
         }
 
-        let mut violations: Vec<String> = Vec::new();
         for violation in world.check_invariants() {
             violations.push(format!("{:?}: {}", violation.kind, violation.detail));
         }
 
-        let bounce_violation = tracker.record_and_check(frame);
-        if let Some(bounce_msg) = bounce_violation {
-            violations.push(bounce_msg);
-        }
-
-        let portal_blocking = world.portals.is_blocking_movement();
-        let player_dir = match world.player.direction {
-            Direction::North => "up".to_string(),
-            Direction::South => "down".to_string(),
-            Direction::West => "left".to_string(),
-            Direction::East => "right".to_string(),
+        let map_id = if let Some(pending) = world.portals.pending {
+            pending.target_map_id
+        } else {
+            0
         };
 
         snapshots.push(FrameSnapshot {
@@ -110,3 +111,4 @@ fn parse_commands(
     }
     Ok(commands)
 }
+

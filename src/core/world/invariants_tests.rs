@@ -264,8 +264,7 @@ fn portal_anti_loop_safe_fading_out() {
     world.portals.fade_state = crate::core::portal::FadeState::FadingOut;
     world.portals.fade_alpha = 0.5;
     let violations = check_invariants(&world);
-    assert_eq!(violations.len(), 1);
-    assert_eq!(violations[0].kind, WorldInvariant::PortalAntiLoopSafe);
+    assert!(violations.is_empty(), "FadingOut should not trigger PortalAntiLoopSafe");
 }
 
 #[test]
@@ -286,6 +285,22 @@ fn portal_anti_loop_safe_idle() {
         "Idle with can_trigger=true should be safe, got: {:?}",
         violations
     );
+}
+
+#[test]
+fn portal_anti_loop_safe_can_trigger_false_fading_out() {
+    let portal = Portal {
+        x: 1,
+        y: 1,
+        target_map_id: 0,
+        target_x: 1,
+        target_y: 1,
+    };
+    let mut world = make_world(vec![portal]);
+    world.portals.can_trigger = false;
+    world.portals.fade_state = crate::core::portal::FadeState::FadingOut;
+    let violations = check_invariants(&world);
+    assert!(violations.is_empty(), "FadingOut with can_trigger=false should be safe");
 }
 
 #[test]
