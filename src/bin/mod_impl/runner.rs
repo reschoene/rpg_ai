@@ -23,6 +23,7 @@ pub fn run_simulation(
 
     let mut snapshots = Vec::new();
     let mut tracker = super::tracker::MapTransitionTracker::new(5);
+    let mut current_map_id = scenario.initial_map_id;
 
     for frame in 0..scenario.max_frames {
         let elapsed_time = world.elapsed_time;
@@ -65,6 +66,7 @@ pub fn run_simulation(
                 } else {
                     world.set_error_popup(format!("Map {} not found", target_map_id));
                 }
+                current_map_id = *target_map_id;
                 let bounce_violation = tracker.record_and_check(frame);
                 if let Some(bounce_msg) = bounce_violation {
                     violations.push(bounce_msg);
@@ -76,16 +78,10 @@ pub fn run_simulation(
             violations.push(format!("{:?}: {}", violation.kind, violation.detail));
         }
 
-        let map_id = if let Some(pending) = world.portals.pending {
-            pending.target_map_id
-        } else {
-            0
-        };
-
         snapshots.push(FrameSnapshot {
             frame,
             elapsed_time,
-            map_id,
+            map_id: current_map_id,
             player_pos: [world.player.x as f32, world.player.y as f32],
             player_dir,
             portal_blocking,

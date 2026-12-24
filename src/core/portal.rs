@@ -63,7 +63,7 @@ impl PortalSystem {
     }
 
     pub fn is_blocking_movement(&self) -> bool {
-        self.fade_state == FadeState::FadingIn
+        self.fade_state != FadeState::Idle
     }
 
     pub fn tick(&mut self, dt: f32, player_hitbox: Rect) -> Option<PendingPortal> {

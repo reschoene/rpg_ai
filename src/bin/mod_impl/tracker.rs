@@ -20,11 +20,17 @@ impl MapTransitionTracker {
             self.transition_frames.pop_front();
         }
         if self.transition_frames.len() >= 2 {
-            Some(format!(
-                "MapBounceLoopDetected: {} map transitions in {} frames",
-                self.transition_frames.len(),
-                self.window_frames
-            ))
+            let prev_frame = self.transition_frames[0];
+            let frame_diff = frame.saturating_sub(prev_frame);
+            if frame_diff <= self.window_frames {
+                Some(format!(
+                    "MapBounceLoopDetected: {} map transitions in {} frames",
+                    self.transition_frames.len(),
+                    frame_diff
+                ))
+            } else {
+                None
+            }
         } else {
             None
         }
