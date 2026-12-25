@@ -12,7 +12,7 @@ mod tests {
         let mut state = WorldState::with_map(map_json).unwrap();
         let target_map_json = r#"{"width":5,"height":3,"spawn":{"x":2,"y":1},"grid":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"name":"new_map","portals":[]}"#;
 
-        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap());
+        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap(), Some((2, 1)));
 
         assert_eq!(state.grid.width_tiles, 5);
         assert_eq!(state.grid.height_tiles, 3);
@@ -27,7 +27,7 @@ mod tests {
 
         let target_map_json = r#"{"width":4,"height":4,"spawn":{"x":3,"y":3},"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"target_map","portals":[]}"#;
 
-        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap());
+        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap(), Some((3, 3)));
 
         assert_eq!(state.player.x, 48);
         assert_eq!(state.player.y, 48);
@@ -83,7 +83,7 @@ mod tests {
         let mut state = WorldState::with_map(map_json).unwrap();
         let target_map_json = r#"{"width":5,"height":3,"spawn":{"x":1,"y":1},"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"forest","portals":[]}"#;
 
-        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap());
+        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap(), Some((1 * 16, 1 * 16)));
 
         assert_eq!(state.player.x, 16);
         assert_eq!(state.player.y, 16);

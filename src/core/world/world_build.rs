@@ -119,21 +119,15 @@ fn build_world_from_map_data(
 pub fn apply_map_transition(
     state: &mut WorldState,
     data: MapDataWithPortals,
+    portal_target: Option<(i32, i32)>,
 ) {
     let world = build_world_from_map_data(&data, &state.tile_defs);
     state.grid = world;
-    state.player = Player::new(
-        (data.spawn.x as i32) * TILE_SIZE,
-        (data.spawn.y as i32) * TILE_SIZE,
-        Direction::South,
-    );
-    if let Some(first_portal) = data.portals.first() {
-        state.player = Player::new(
-            first_portal.target_x * TILE_SIZE,
-            first_portal.target_y * TILE_SIZE,
-            Direction::South,
-        );
-    }
+    let spawn_x = (data.spawn.x as i32) * TILE_SIZE;
+    let spawn_y = (data.spawn.y as i32) * TILE_SIZE;
+    let target_x = portal_target.map(|(x, _)| x * TILE_SIZE).unwrap_or(spawn_x);
+    let target_y = portal_target.map(|(_, y)| y * TILE_SIZE).unwrap_or(spawn_y);
+    state.player = Player::new(target_x, target_y, Direction::South);
     state.portals = PortalSystem::new(
         data.portals.into_iter().map(|p| Portal {
             x: p.x,
@@ -143,9 +137,9 @@ pub fn apply_map_transition(
             target_y: p.target_y,
         }).collect(),
     );
-    state.portals.fade_state = FadeState::FadingIn;
-    state.portals.fade_alpha = 1.0;
-    state.portals.can_trigger = false;
+    state.portals.fade_state = FadeState::Idle;
+    state.portals.fade_alpha = 0.0;
+    state.portals.can_trigger = true;
 }
 
 pub fn set_error_popup(state: &mut WorldState, msg: String) {

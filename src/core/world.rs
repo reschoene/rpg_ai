@@ -50,8 +50,9 @@ impl WorldState {
     pub fn apply_map_transition(
         &mut self,
         data: crate::data::map::MapDataWithPortals,
+        portal_target: Option<(i32, i32)>,
     ) {
-        world_build::apply_map_transition(self, data)
+        world_build::apply_map_transition(self, data, portal_target)
     }
 
     pub fn set_error_popup(&mut self, msg: String) {

@@ -2,11 +2,11 @@ use crate::mod_impl::runner::run_simulation;
 use crate::mod_impl::dto::SimulateScenario;
 
 fn parse_map_index() -> Result<std::collections::HashMap<u8, String>, Box<dyn std::error::Error>> {
-    Ok(rpg_ai::data::map::parse_map_index(&json)?)
+    Ok(rpg_ai::data::map::parse_map_index(&json())?)
 }
 
 fn json() -> String {
-    r#"{"0":"assets/data/maps/map0.json","1":"assets/data/maps/map1.json"}"#.to_string()
+    r#"{"0":"assets/data/maps/map_0_village.json","1":"assets/data/maps/map_1_forest.json"}"#.to_string()
 }
 
 #[test]

@@ -52,13 +52,13 @@ pub fn run_simulation(
         };
 
         for event in &tick_events {
-            if let GameEvent::PortalTriggered { target_map_id, target_x: _, target_y: _ } = event {
+            if let GameEvent::PortalTriggered { target_map_id, target_x, target_y } = event {
                 if let Some(path) = map_index.get(target_map_id) {
                     let target_json = std::fs::read_to_string(path)
                         .map_err(|e| format!("Failed to read target map: {}", e))?;
                     match parse_map_with_portals(&target_json) {
                         Ok(map_data) => {
-                            world.apply_map_transition(map_data);
+                            world.apply_map_transition(map_data, Some((*target_x, *target_y)));
                         }
                         Err(e) => {
                             world.set_error_popup(e);

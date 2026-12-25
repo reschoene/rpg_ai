@@ -59,7 +59,7 @@ async fn main() {
         let events = world.tick(dt, &commands);
 
         for event in events {
-            if let core::event::GameEvent::PortalTriggered { target_map_id, .. } = event {
+            if let core::event::GameEvent::PortalTriggered { target_map_id, target_x, target_y } = event {
                 if let Some(path) = map_index.get(&target_map_id) {
                     let target_json = match std::fs::read_to_string(path) {
                         Ok(json) => json,
@@ -70,7 +70,7 @@ async fn main() {
                     };
                     match rpg_ai::data::map::parse_map_with_portals(&target_json) {
                         Ok(map_data) => {
-                            world.apply_map_transition(map_data);
+                            world.apply_map_transition(map_data, Some((target_x, target_y)));
                         }
                         Err(e) => {
                             world.set_error_popup(e);
