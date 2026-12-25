@@ -106,4 +106,3 @@ fn parse_commands(
     }
     Ok(commands)
 }
-

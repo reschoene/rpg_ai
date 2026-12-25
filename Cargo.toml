@@ -26,3 +26,8 @@ opt-level = 3
 
 [features]
 dev-tools = []
+
+[[bin]]
+name = "simulate"
+path = "src/bin/simulate.rs"
+required-features = ["dev-tools"]

@@ -117,8 +117,8 @@ impl PortalSystem {
                     }
                 }
                 if triggered {
-                    self.fade_state = FadeState::FadingOut;
-                    self.fade_alpha = 0.0;
+                    self.fade_state = FadeState::FadingIn;
+                    self.fade_alpha = 1.0;
                     self.can_trigger = false;
                     self.pending = Some(PendingPortal {
                         target_map_id: self.portals[0].target_map_id,

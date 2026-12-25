@@ -66,12 +66,18 @@ impl WorldState {
         world_build::is_error_popup_active(self)
     }
 
-pub fn check_invariants(&self) -> Vec<invariants::InvariantViolation> {
-    invariants::check_invariants(self)
-}
+    pub fn check_invariants(&self) -> Vec<invariants::InvariantViolation> {
+        invariants::check_invariants(self)
+    }
 
     pub fn tick(&mut self, dt: f32, commands: &[Command]) -> Vec<GameEvent> {
         self.elapsed_time += dt;
+
+        let movement_events = if self.portals.is_blocking_movement() {
+            vec![GameEvent::MovementBlocked]
+        } else {
+            tick_logic::tick_player_movement(&mut self.player, &self.grid, commands)
+        };
 
         let portal_hitbox = Rect {
             x: self.player.x as f32,
@@ -82,13 +88,7 @@ pub fn check_invariants(&self) -> Vec<invariants::InvariantViolation> {
 
         let portal_event = tick_logic::tick_portal_system(&mut self.portals, portal_hitbox, dt);
 
-        let events = if self.portals.is_blocking_movement() {
-            vec![GameEvent::MovementBlocked]
-        } else {
-            tick_logic::tick_player_movement(&mut self.player, &self.grid, commands)
-        };
-
-        events
+        movement_events
             .into_iter()
             .chain(portal_event.into_iter().flat_map(|pending| {
                 let event = GameEvent::PortalTriggered {
