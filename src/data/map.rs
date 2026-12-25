@@ -65,9 +65,9 @@ pub fn parse_map(raw: &str) -> Result<MapDataWithPortals, String> {
             .as_u64()
             .ok_or_else(|| format!("Tile at index {} is not a valid non-negative integer", i))?;
 
-        if tile_id > 8 {
+        if tile_id > 10 {
             return Err(format!(
-                "Invalid tile ID {} at index {}. Only 0..=8 are allowed.",
+                "Invalid tile ID {} at index {}. Only 0..=10 are allowed.",
                 tile_id, i
             ));
         }
