@@ -35,6 +35,7 @@ pub struct PortalSystem {
     pub fade_state: FadeState,
     pub fade_alpha: f32,
     pub pending: Option<PendingPortal>,
+    pub triggered_from_spawn: bool,
 }
 
 impl PortalSystem {
@@ -45,6 +46,7 @@ impl PortalSystem {
             fade_state: FadeState::Idle,
             fade_alpha: 0.0,
             pending: None,
+            triggered_from_spawn: false,
         }
     }
 
@@ -60,10 +62,11 @@ impl PortalSystem {
         self.fade_alpha = 0.0;
         self.pending = None;
         self.can_trigger = true;
+        self.triggered_from_spawn = false;
     }
 
     pub fn is_blocking_movement(&self) -> bool {
-        self.fade_state != FadeState::Idle
+        self.fade_state == FadeState::FadingIn
     }
 
     pub fn tick(&mut self, dt: f32, player_hitbox: Rect) -> Option<PendingPortal> {
