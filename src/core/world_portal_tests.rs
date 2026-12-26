@@ -66,11 +66,21 @@ mod tests {
         });
         let mut state = WorldState::with_map(&map_json.to_string()).unwrap();
         state.portals.can_trigger = true;
+        state.portals.just_teleported = true;
 
-        let _events_1 = state.tick(1.0, &[]);
+        // Player começa sobre o portal de destino (5,5) → não dispara imediatamente
+        let events_1 = state.tick(1.0, &[]);
+        assert!(!events_1.iter().any(|e| matches!(e, GameEvent::PortalTriggered { .. })));
         let events_2 = state.tick(1.0, &[]);
+        assert!(!events_2.iter().any(|e| matches!(e, GameEvent::PortalTriggered { .. })));
 
-        assert!(events_2.contains(&GameEvent::PortalTriggered {
+        // Player sai do portal → flag resetada → dispara no próximo tick
+        state.portals.just_teleported = false;
+        // Mover player para longe do portal (5,5) → para (100, 100)
+        state.player.x = 100;
+        state.player.y = 100;
+        let events_3 = state.tick(1.0, &[]);
+        assert!(events_3.contains(&GameEvent::PortalTriggered {
             target_map_id: 1,
             target_x: 2,
             target_y: 2,
@@ -83,7 +93,7 @@ mod tests {
         let mut state = WorldState::with_map(map_json).unwrap();
         let target_map_json = r#"{"width":5,"height":3,"spawn":{"x":1,"y":1},"grid":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"forest","portals":[]}"#;
 
-        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap(), Some((1 * 16, 1 * 16)));
+        state.apply_map_transition(serde_json::from_str(target_map_json).unwrap(), Some((1, 1)));
 
         assert_eq!(state.player.x, 16);
         assert_eq!(state.player.y, 16);

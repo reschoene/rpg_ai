@@ -41,10 +41,11 @@ mod tests {
             h: 16.0,
         };
         system.can_trigger = true;
+        system.just_teleported = true;
         let result = system.tick(0.016, hitbox);
-        assert_eq!(system.fade_state, FadeState::FadingOut);
+        assert_eq!(system.fade_state, FadeState::Idle);
         assert_eq!(system.fade_alpha, 0.0);
-        assert!(system.pending.is_some());
+        assert!(!system.pending.is_some());
         assert!(result.is_none());
     }
 
@@ -65,11 +66,21 @@ mod tests {
             h: 16.0,
         };
         system.can_trigger = true;
-        system.tick(0.016, hitbox);
-        assert_eq!(system.fade_state, FadeState::FadingOut);
-        assert!(!system.can_trigger);
-        system.tick(0.016, hitbox);
-        assert!(!system.can_trigger);
+        system.just_teleported = true;
+        // Player cai sobre o portal de destino após teleport → não dispara
+        let result = system.tick(0.016, hitbox);
+        assert_eq!(system.fade_state, FadeState::Idle);
+        assert!(result.is_none());
+        // Player sai do portal → flag resetada
+        let far_hitbox = Rect {
+            x: 100.0,
+            y: 100.0,
+            w: 16.0,
+            h: 16.0,
+        };
+        system.tick(0.016, far_hitbox);
+        assert_eq!(system.fade_state, FadeState::Idle);
+        assert_eq!(system.can_trigger, true);
     }
 
     #[test]

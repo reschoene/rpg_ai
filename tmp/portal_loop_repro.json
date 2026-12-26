@@ -1,0 +1,10 @@
+{
+  "initial_map_id": 1,
+  "seed": 12345,
+  "player_pos": [32, 48],
+  "max_frames": 10,
+  "dt": 1.0,
+  "inputs": [
+    { "start_frame": 0, "end_frame": 9, "commands": [] }
+  ]
+}

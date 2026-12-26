@@ -140,6 +140,7 @@ pub fn apply_map_transition(
     state.portals.fade_state = FadeState::Idle;
     state.portals.fade_alpha = 0.0;
     state.portals.can_trigger = true;
+    state.portals.just_teleported = true;
 }
 
 pub fn set_error_popup(state: &mut WorldState, msg: String) {
