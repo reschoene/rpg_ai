@@ -72,7 +72,6 @@ impl PortalSystem {
     }
 
     pub fn tick(&mut self, dt: f32, player_hitbox: Rect) -> Option<PendingPortal> {
-        // Resetar flag no início do tick se o player não está sobre o portal de destino
         let mut on_target = false;
         for portal in &self.portals {
             if player_hitbox.intersects(&Rect {
@@ -132,7 +131,6 @@ impl PortalSystem {
                         h: TILE_SIZE as f32,
                     }) {
                         if self.just_teleported {
-                            // Não encadear teleportes; bloquear até o player sair do portal
                             self.can_trigger = true;
                         } else {
                             triggered = true;

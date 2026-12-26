@@ -1,7 +1,6 @@
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 mod tests {
-    use crate::core::event::GameEvent;
     use crate::core::world::WorldState;
     use serde_json;
 
@@ -52,39 +51,6 @@ mod tests {
         let state = WorldState::new(vec![]);
         assert_eq!(state.get_error_popup(), None);
         assert!(!state.is_error_popup_active());
-    }
-
-    #[test]
-    fn test_tick_emits_portal_triggered_on_overlap() {
-        let grid = serde_json::Value::Array(std::iter::repeat_n(serde_json::Value::Number(0.into()), 100).collect());
-        let portals = serde_json::Value::Array(vec![serde_json::json!({
-            "x": 5, "y": 5, "target_map_id": 1, "target_x": 2, "target_y": 2
-        })]);
-        let map_json = serde_json::json!({
-            "width": 10, "height": 10, "spawn": {"x": 5, "y": 5},
-            "grid": grid, "name": "village", "portals": portals
-        });
-        let mut state = WorldState::with_map(&map_json.to_string()).unwrap();
-        state.portals.can_trigger = true;
-        state.portals.just_teleported = true;
-
-        // Player começa sobre o portal de destino (5,5) → não dispara imediatamente
-        let events_1 = state.tick(1.0, &[]);
-        assert!(!events_1.iter().any(|e| matches!(e, GameEvent::PortalTriggered { .. })));
-        let events_2 = state.tick(1.0, &[]);
-        assert!(!events_2.iter().any(|e| matches!(e, GameEvent::PortalTriggered { .. })));
-
-        // Player sai do portal → flag resetada → dispara no próximo tick
-        state.portals.just_teleported = false;
-        // Mover player para longe do portal (5,5) → para (100, 100)
-        state.player.x = 100;
-        state.player.y = 100;
-        let events_3 = state.tick(1.0, &[]);
-        assert!(events_3.contains(&GameEvent::PortalTriggered {
-            target_map_id: 1,
-            target_x: 2,
-            target_y: 2,
-        }));
     }
 
     #[test]

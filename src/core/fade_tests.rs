@@ -123,7 +123,6 @@ mod tests {
         let result = system.tick(0.2, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingOut);
         assert_eq!(system.fade_alpha, 1.0);
-        // Returns None since start_fade_in doesn't set a pending portal
         assert!(result.is_none());
         assert!(system.pending.is_none());
     }
@@ -170,11 +169,9 @@ mod tests {
         system.tick(0.016, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingIn);
         assert!(system.fade_alpha < 1.0);
-        // FadingIn completes but there's no pending portal (start_fade_in doesn't set one)
         let result = system.tick(0.2, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingOut);
         assert_eq!(system.fade_alpha, 1.0);
-        // Returns None since no pending was set by start_fade_in
         assert!(result.is_none());
     }
 }

@@ -67,11 +67,9 @@ mod tests {
         };
         system.can_trigger = true;
         system.just_teleported = true;
-        // Player cai sobre o portal de destino após teleport → não dispara
         let result = system.tick(0.016, hitbox);
         assert_eq!(system.fade_state, FadeState::Idle);
         assert!(result.is_none());
-        // Player sai do portal → flag resetada
         let far_hitbox = Rect {
             x: 100.0,
             y: 100.0,
@@ -80,7 +78,7 @@ mod tests {
         };
         system.tick(0.016, far_hitbox);
         assert_eq!(system.fade_state, FadeState::Idle);
-        assert_eq!(system.can_trigger, true);
+        assert!(system.can_trigger);
     }
 
     #[test]
@@ -123,7 +121,6 @@ mod tests {
             target_y: 3,
         }];
         let mut system = PortalSystem::new(portals);
-        // start_fade_in doesn't set a pending portal, so tick returns None on completion
         system.start_fade_in();
         let hitbox = Rect {
             x: 160.0,
@@ -136,7 +133,6 @@ mod tests {
         let result = system.tick(0.2, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingOut);
         assert_eq!(system.fade_alpha, 1.0);
-        // Returns None since start_fade_in doesn't carry a pending portal
         assert!(result.is_none());
     }
 }
