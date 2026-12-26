@@ -5,3 +5,7 @@ mod fade_tests;
 #[cfg(test)]
 #[path = "spatial_tests.rs"]
 mod spatial_tests;
+
+#[cfg(test)]
+#[path = "portal_behavior_tests.rs"]
+mod portal_behavior_tests;
