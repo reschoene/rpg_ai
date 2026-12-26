@@ -3,7 +3,6 @@ use macroquad::prelude::*;
 
 const RENDER_SCALE: f32 = 2.0;
 
-/// Estado local de animação para ciclar frames na camada platform.
 #[derive(Debug, Clone)]
 pub struct AnimState {
     pub last_pos: Option<(f32, f32)>,
@@ -80,7 +79,6 @@ impl SpriteAtlas {
     pub async fn load() -> SpriteAtlas {
         let mut atlas = SpriteAtlas::default();
 
-        // Suporta spritesheet 192x192 (48x48 por frame) e mantém fallback para 96x96
         if let Ok(player_texture) = load_texture("assets/sprites/player.png").await {
             let w = player_texture.width();
             let h = player_texture.height();
@@ -90,7 +88,6 @@ impl SpriteAtlas {
             }
         }
 
-        // Suporta tileset 256x256 (32x32 por tile) e mantém fallback para 128x128
         if let Ok(tileset_texture) = load_texture("assets/sprites/tileset.png").await {
             let w_valid = (tileset_texture.width() as u32).is_multiple_of(16)
                 && (tileset_texture.height() as u32).is_multiple_of(16);
@@ -166,11 +163,11 @@ impl SpriteAtlas {
         logical_dest_x: f32,
         logical_dest_y: f32,
     ) {
-        let dest_tile_size = 16.0 * RENDER_SCALE; // 32x32 na tela
+        let dest_tile_size = 16.0 * RENDER_SCALE;
         let dest_x = logical_dest_x * RENDER_SCALE;
         let dest_y = logical_dest_y * RENDER_SCALE;
 
-        if let (Some(idx), Some(ref texture)) = (sprite_index, &self.tileset) {
+        if let (Some(idx), Some(texture)) = (sprite_index, &self.tileset) {
             let cols = 8usize;
             let rows = 8usize;
             let src_tile_size = texture.width() / cols as f32;

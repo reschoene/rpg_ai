@@ -1,9 +1,14 @@
+#[cfg(test)]
 mod tests {
     use crate::data::tiles::{TileDef, load_tile_defs};
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    static TEST_COUNTER: AtomicU32 = AtomicU32::new(0);
 
     fn create_temp_json(content: &str) -> Result<std::path::PathBuf, Box<dyn std::error::Error>> {
         let temp_dir = std::env::temp_dir();
-        let filename = format!("rpg_ai_tiles_test_{}.json", std::process::id());
+        let counter = TEST_COUNTER.fetch_add(1, Ordering::SeqCst);
+        let filename = format!("rpg_ai_tiles_test_{}_{}.json", std::process::id(), counter);
         let path = temp_dir.join(filename);
 
         std::fs::write(&path, content)?;
@@ -13,7 +18,7 @@ mod tests {
     #[test]
     fn test_deserialize_valid_floor() {
         let json = r#"{"kind": "floor", "is_wall": false, "sprite_index": 0}"#;
-        let def: TileDef = serde_json::from_str(json).expect("valid floor");
+        let def: TileDef = serde_json::from_str(json).unwrap();
 
         assert_eq!(def.kind, "floor");
         assert!(!def.is_wall);
@@ -23,7 +28,7 @@ mod tests {
     #[test]
     fn test_deserialize_valid_wall() {
         let json = r#"{"kind": "wall", "is_wall": true, "sprite_index": 1}"#;
-        let def: TileDef = serde_json::from_str(json).expect("valid wall");
+        let def: TileDef = serde_json::from_str(json).unwrap();
 
         assert_eq!(def.kind, "wall");
         assert!(def.is_wall);
@@ -33,7 +38,7 @@ mod tests {
     #[test]
     fn test_deserialize_optional_sprite_none() {
         let json = r#"{"kind": "floor", "is_wall": false}"#;
-        let def: TileDef = serde_json::from_str(json).expect("valid floor without sprite");
+        let def: TileDef = serde_json::from_str(json).unwrap();
 
         assert_eq!(def.kind, "floor");
         assert!(!def.is_wall);
@@ -46,7 +51,7 @@ mod tests {
 
         let defs: Result<Vec<TileDef>, _> = serde_json::from_str(json);
         assert!(defs.is_ok());
-        let defs = defs.expect("empty array");
+        let defs = defs.unwrap();
         assert_eq!(defs.len(), 0);
     }
 
@@ -78,7 +83,7 @@ mod tests {
     fn test_deserialize_invalid_kind_value() {
         let json = r#"{"kind": "", "is_wall": false, "sprite_index": 0}"#;
 
-        let def: TileDef = serde_json::from_str(json).expect("valid with empty kind");
+        let def: TileDef = serde_json::from_str(json).unwrap();
         assert_eq!(def.kind, "");
     }
 
@@ -86,7 +91,7 @@ mod tests {
     fn test_deserialize_large_sprite_index() {
         let json = r#"{"kind": "floor", "is_wall": false, "sprite_index": 255}"#;
 
-        let def: TileDef = serde_json::from_str(json).expect("valid with u8 max");
+        let def: TileDef = serde_json::from_str(json).unwrap();
         assert_eq!(def.sprite_index, Some(255));
     }
 
@@ -94,7 +99,7 @@ mod tests {
     fn test_deserialize_zero_values() {
         let json = r#"{"kind": "", "is_wall": false, "sprite_index": 0}"#;
 
-        let def: TileDef = serde_json::from_str(json).expect("valid zeros");
+        let def: TileDef = serde_json::from_str(json).unwrap();
         assert_eq!(def.kind, "");
         assert!(!def.is_wall);
         assert_eq!(def.sprite_index, Some(0));
@@ -104,7 +109,7 @@ mod tests {
     fn test_deserialize_is_wall_true_for_floor() {
         let json = r#"{"kind": "floor", "is_wall": true, "sprite_index": 0}"#;
 
-        let def: TileDef = serde_json::from_str(json).expect("valid floor with unexpected is_wall");
+        let def: TileDef = serde_json::from_str(json).unwrap();
         assert_eq!(def.kind, "floor");
         assert!(def.is_wall);
     }
@@ -113,7 +118,7 @@ mod tests {
     fn test_deserialize_is_wall_false_for_wall() {
         let json = r#"{"kind": "wall", "is_wall": false, "sprite_index": 1}"#;
 
-        let def: TileDef = serde_json::from_str(json).expect("valid wall with unexpected is_wall");
+        let def: TileDef = serde_json::from_str(json).unwrap();
         assert_eq!(def.kind, "wall");
         assert!(!def.is_wall);
     }
@@ -180,5 +185,17 @@ mod tests {
         }
     }
 
-}
+    #[test]
+    fn test_load_tile_defs_invalid_json() {
+        let invalid_json = r#"[{"kind": "floor"}"#;
 
+        match create_temp_json(invalid_json) {
+            Ok(temp_path) => {
+                let result = load_tile_defs(&temp_path.to_string_lossy());
+                assert!(result.is_err());
+            },
+            Err(e) => panic!("Failed to create temp file: {}", e),
+        }
+    }
+
+}

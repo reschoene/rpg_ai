@@ -30,6 +30,6 @@ pub fn load_tile_defs(path: &str) -> Result<Vec<TileDef>, String> {
 }
 
 
-#[cfg(test)]
+#[cfg(test)] #[allow(clippy::unwrap_used)] #[allow(clippy::expect_used)]
 #[path = "tiles_tests.rs"]
 mod tiles_tests;

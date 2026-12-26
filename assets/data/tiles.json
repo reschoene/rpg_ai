@@ -7,5 +7,7 @@
   { "kind": "rock_medium", "is_wall": true, "sprite_index": 38 },
   { "kind": "grass_flowers", "is_wall": false, "sprite_index": 2 },
   { "kind": "bush", "is_wall": true, "sprite_index": 40 },
-  { "kind": "wood_bridge", "is_wall": false, "sprite_index": 30 }
+  { "kind": "wood_bridge", "is_wall": false, "sprite_index": 30 },
+  { "kind": "sand", "is_wall": false, "sprite_index": 9 },
+  { "kind": "forest_tree", "is_wall": true, "sprite_index": 48 }
 ]

@@ -7,3 +7,19 @@ pub enum Command {
     MoveEast,
 }
 
+impl Command {
+    /// Converte string de entrada em Command.
+    pub fn from_string(s: &str) -> Result<Self, String> {
+        match s {
+            "north" | "n" | "up" => Ok(Command::MoveNorth),
+            "south" | "s" | "down" => Ok(Command::MoveSouth),
+            "west" | "w" | "left" => Ok(Command::MoveWest),
+            "east" | "e" | "right" => Ok(Command::MoveEast),
+            _ => Err(format!("Unknown command: {}", s)),
+        }
+    }
+}
+
+#[cfg(test)]
+mod command_tests;
+
