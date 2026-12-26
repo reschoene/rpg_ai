@@ -94,7 +94,7 @@ mod tests {
             w: 16.0,
             h: 16.0,
         };
-        let result = system.tick(0.1, hitbox);
+        let result = system.tick(0.05, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingIn);
         assert_eq!(system.fade_alpha, 0.5);
         assert!(result.is_none());
@@ -144,7 +144,7 @@ mod tests {
             w: 9.0,
             h: 9.0,
         };
-        system.tick(0.1, hitbox);
+        system.tick(0.05, hitbox);
         assert_eq!(system.fade_state, FadeState::FadingIn);
         assert_eq!(system.fade_alpha, 0.5);
     }

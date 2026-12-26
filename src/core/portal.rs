@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use super::grid::collision::Rect;
 use super::grid::coords::TILE_SIZE;
 
-pub const FADE_DURATION: f32 = 0.2;
+pub const FADE_DURATION: f32 = 0.1;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Portal {
